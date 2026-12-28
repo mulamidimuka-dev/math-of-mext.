@@ -1,0 +1,88 @@
+name: Android CI — Math of Mext
+
+# Premier pipeline de compilation réel pour ce projet : aucun environnement
+# précédent (sandbox cloud Claude, Google AI Studio) ne disposait à la fois
+# d'un SDK Android complet ET d'un accès réseau à maven.google.com/dl.google.com.
+# Les runners GitHub ont les deux — ce workflow donne donc le premier résultat
+# de build réellement vérifiable et horodaté de MATH OF MEXT V3.0.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Tests unitaires + build APK debug
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Accepter les licences du SDK Android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Installer platform/build-tools (best-effort, compileSdk 37 est très récent)
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" \
+            || echo "::warning::platforms;android-37 / build-tools;37.0.0 indisponibles via sdkmanager — le plugin Android Gradle tentera de les résoudre lui-même pendant la configuration."
+
+      - name: Rendre gradlew exécutable
+        run: chmod +x ./gradlew
+
+      - name: Tests unitaires JVM (app:testDebugUnitTest)
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Compilation de l'APK debug (app:assembleDebug)
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Publier les rapports de tests (même en cas d'échec)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
+          retention-days: 30
+
+      - name: Publier l'APK debug comme artefact de build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 90
+
+      - name: Publier/mettre à jour la Release "debug-latest" avec l'APK téléchargeable
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-latest
+          name: "Build debug (dernier commit main)"
+          body: |
+            APK debug généré automatiquement par CI depuis le dernier commit de `main`.
+
+            ⚠️ Build non signé (clé debug Android standard) — destiné aux tests internes
+            uniquement, pas à une distribution publique (Play Store, etc.).
+
+            Commit : ${{ github.sha }}
+          files: app/build/outputs/apk/debug/app-debug.apk
+          prerelease: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

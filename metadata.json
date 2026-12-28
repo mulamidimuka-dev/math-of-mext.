@@ -1,0 +1,6 @@
+{
+  "name": "Math of Mext",
+  "description": "Plateforme Android offline-first de maîtrise des mathématiques et de préparation aux examens MEXT avec professeur IA intégré — Blizzard Game Studio, by Mulami.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

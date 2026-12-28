@@ -1,0 +1,262 @@
+package com.example.ui.screens.curriculum
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.data.local.ModuleEntity
+import com.example.domain.engine.MasteryEngine
+import com.example.domain.model.MasteryStatus
+import com.example.ui.components.MasteryStatusPill
+import com.example.ui.components.ObsidianGlassCard
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.toColor
+import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.MagentaCore
+import com.example.ui.theme.SurfaceCard
+import com.example.ui.theme.SurfaceElevated
+import com.example.ui.theme.TextMuted
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.VioletCore
+
+private enum class CurriculumFilter(val labelFr: String) {
+    ALL("Tous (23)"),
+    UNLOCKED("Accessibles"),
+    MEXT_CORE("Cœur MEXT")
+}
+
+@Composable
+fun CurriculumScreen(
+    modules: List<ModuleEntity>,
+    onOpenModule: (String) -> Unit
+) {
+    var filter by remember { mutableStateOf(CurriculumFilter.ALL) }
+    var lockedNotice by remember { mutableStateOf<String?>(null) }
+
+    val filtered = remember(modules, filter) {
+        when (filter) {
+            CurriculumFilter.ALL -> modules
+            CurriculumFilter.UNLOCKED -> modules.filter { it.masteryStatus != MasteryStatus.LOCKED.name }
+            CurriculumFilter.MEXT_CORE -> modules.filter { it.isMextCore }
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 680.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                SectionHeader(
+                    kicker = "PROGRAMME OFFICIEL · MODULE 00 → 20",
+                    title = "Carte des compétences"
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CurriculumFilter.entries.forEach { option ->
+                        FilterChip(
+                            selected = filter == option,
+                            onClick = { filter = option },
+                            label = { Text(option.labelFr) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = VioletCore.copy(alpha = 0.28f),
+                                selectedLabelColor = TextPrimary,
+                                containerColor = SurfaceCard,
+                                labelColor = TextSecondary
+                            ),
+                            modifier = Modifier.testTag("curriculum_filter_${option.name.lowercase()}")
+                        )
+                    }
+                }
+                lockedNotice?.let { notice ->
+                    ObsidianGlassCard(
+                        borderColor = MagentaCore.copy(alpha = 0.55f),
+                        contentPadding = PaddingValues(12.dp)
+                    ) {
+                        Text(
+                            text = notice,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextPrimary
+                        )
+                    }
+                }
+            }
+        }
+
+        items(filtered, key = { it.id }) { module ->
+            val status = runCatching { MasteryStatus.valueOf(module.masteryStatus) }
+                .getOrDefault(MasteryStatus.LOCKED)
+            val isLocked = status == MasteryStatus.LOCKED
+            val statusColor = status.toColor()
+            val prereqs = MasteryEngine.parsePrerequisites(module.prerequisitesCsv)
+            val weighted = (module.accuracy * 0.30f + module.comprehension * 0.25f +
+                module.autonomy * 0.15f + module.application * 0.20f + module.stability * 0.10f)
+
+            ObsidianGlassCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 680.dp),
+                onClick = {
+                    if (isLocked) {
+                        lockedNotice = "${module.code} est verrouillé. Validez d’abord les prérequis : ${prereqs.joinToString(", ")}."
+                    } else {
+                        lockedNotice = null
+                        onOpenModule(module.id)
+                    }
+                },
+                testTag = "module_card_${module.code}",
+                borderColor = if (isLocked) SurfaceElevated else statusColor.copy(alpha = 0.55f),
+                containerColor = if (isLocked) SurfaceCard.copy(alpha = 0.55f) else SurfaceCard.copy(alpha = 0.92f),
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    // Orbital Node Badge
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(statusColor.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isLocked) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = "Module verrouillé",
+                                tint = statusColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Text(
+                                text = module.code,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = statusColor
+                            )
+                        }
+                    }
+
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = module.code,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = ElectricBlue
+                                )
+                                if (module.isMextCore) {
+                                    Spacer(Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.Rounded.Star,
+                                        contentDescription = "Cœur MEXT",
+                                        tint = MagentaCore,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            }
+                            MasteryStatusPill(status = status)
+                        }
+                        Text(
+                            text = module.titleFr,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (isLocked) TextSecondary else TextPrimary
+                        )
+                        Text(
+                            text = module.subtitleFr,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        if (!isLocked && weighted > 0f) {
+                            LinearProgressIndicator(
+                                progress = { weighted.coerceIn(0f, 1f) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(50)),
+                                color = statusColor,
+                                trackColor = SurfaceElevated
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Schedule,
+                                    contentDescription = null,
+                                    tint = TextMuted,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = "${module.estimatedMinutes} min",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted
+                                )
+                            }
+                            if (prereqs.isNotEmpty()) {
+                                Text(
+                                    text = "Préreq. : ${prereqs.joinToString(", ")}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextMuted
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

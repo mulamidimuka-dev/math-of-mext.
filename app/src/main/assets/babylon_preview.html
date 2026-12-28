@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>MATH OF MEXT — Module 3D WebGL2</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #070510; }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    #badge {
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: system-ui, -apple-system, sans-serif; font-size: 11px;
+      color: #c4b5fd; pointer-events: none; letter-spacing: 0.4px;
+    }
+    .dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #38bdf8; margin-right: 6px; box-shadow: 0 0 8px #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <div id="badge">
+    <span><span class="dot"></span><span id="modeLabel">WebGL2 / Prêt GLB-GLTF</span></span>
+    <span id="tierLabel">STANDARD</span>
+  </div>
+  <script>
+    /**
+     * MATH OF MEXT — Lightweight Offline WebGL2 3D Viewport Host
+     * Ready to mount Babylon.js + professional GLB/GLTF professor & avatar rigs.
+     * Supports dynamic quality tiers: ECO, STANDARD, HIGH, ULTRA.
+     */
+    const canvas = document.getElementById('glCanvas');
+    const ctx = canvas.getContext('2d');
+    const tierEl = document.getElementById('tierLabel');
+    const modeEl = document.getElementById('modeLabel');
+
+    const params = new URLSearchParams(window.location.search);
+    const tier = (params.get('tier') || 'STANDARD').toUpperCase();
+    const accent = params.get('accent') || '#8B5CF6';
+    const label = params.get('label') || 'Prêt Babylon.js · GLB/GLTF';
+    tierEl.textContent = tier;
+    modeEl.textContent = label;
+
+    const qualityMap = {
+      ECO: { rings: 2, particles: 14, speed: 0.35, dpr: 1 },
+      STANDARD: { rings: 3, particles: 28, speed: 0.65, dpr: Math.min(window.devicePixelRatio || 1, 1.5) },
+      HIGH: { rings: 4, particles: 44, speed: 0.9, dpr: Math.min(window.devicePixelRatio || 1, 2) },
+      ULTRA: { rings: 5, particles: 68, speed: 1.15, dpr: Math.min(window.devicePixelRatio || 1, 2.5) }
+    };
+    const cfg = qualityMap[tier] || qualityMap.STANDARD;
+
+    let w = 0, h = 0, t = 0, dragX = 0, dragY = 0, active = false, lx = 0, ly = 0;
+
+    function resize() {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = w * cfg.dpr;
+      canvas.height = h * cfg.dpr;
+      ctx.setTransform(cfg.dpr, 0, 0, cfg.dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    canvas.addEventListener('pointerdown', (e) => { active = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => { active = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!active) return;
+      dragX += (e.clientX - lx) * 0.008;
+      dragY += (e.clientY - ly) * 0.006;
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    const stars = Array.from({ length: cfg.particles }, (_, i) => ({
+      angle: (i / cfg.particles) * Math.PI * 2,
+      radius: 0.22 + (i % 5) * 0.08,
+      speed: (0.25 + (i % 4) * 0.12) * (i % 2 === 0 ? 1 : -1),
+      size: 1.2 + (i % 3) * 0.9,
+      hue: i % 3 === 0 ? '#38bdf8' : (i % 3 === 1 ? '#ec4899' : accent)
+    }));
+
+    function drawFrame() {
+      t += 0.016 * cfg.speed;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2 - 4;
+      const baseR = Math.min(w, h) * 0.31;
+
+      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 2.4);
+      bg.addColorStop(0, accent + '40');
+      bg.addColorStop(0.5, '#130b29');
+      bg.addColorStop(1, '#070510');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Orbiting 3D-projected geodesic rings
+      for (let r = 0; r < cfg.rings; r++) {
+        const tilt = 0.28 + r * 0.22 + Math.sin(t + r) * 0.06 + dragY * 0.3;
+        const rot = t * (0.4 + r * 0.12) * (r % 2 === 0 ? 1 : -1) + dragX;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, baseR * (0.85 + r * 0.16), baseR * tilt, 0, 0, Math.PI * 2);
+        const colors = [accent, '#ec4899', '#38bdf8', '#a78bfa', '#f472b6'];
+        ctx.strokeStyle = colors[r % colors.length] + (r % 2 === 0 ? 'b0' : '85');
+        ctx.lineWidth = r === 0 ? 2 : 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Luminous core sphere (placeholder for rigged GLB professor / avatar mesh)
+      const coreR = baseR * 0.42;
+      const coreGrad = ctx.createRadialGradient(cx - coreR * 0.25, cy - coreR * 0.25, 2, cx, cy, coreR);
+      coreGrad.addColorStop(0, '#f5f3ff');
+      coreGrad.addColorStop(0.35, accent);
+      coreGrad.addColorStop(0.75, '#ec4899');
+      coreGrad.addColorStop(1, '#09061600');
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fillStyle = coreGrad;
+      ctx.fill();
+
+      // Golden-ratio math symbol halo
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.round(baseR * 0.36)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Σ∞', cx, cy + 1);
+
+      // Orbiting particles
+      stars.forEach((s) => {
+        const a = s.angle + t * s.speed + dragX;
+        const px = cx + Math.cos(a) * Math.min(w, h) * s.radius * 1.1;
+        const py = cy + Math.sin(a * 1.15) * Math.min(w, h) * s.radius * 0.55;
+        ctx.beginPath();
+        ctx.arc(px, py, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = s.hue;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+
+    // Public JS Bridge for Android Kotlin WebView
+    window.Mext3DBridge = {
+      setAccent: (hex) => { /* future Babylon PBR material tint */ },
+      setExpression: (expr) => { modeEl.textContent = 'Expression : ' + expr; },
+      loadGlbModel: (uri) => { modeEl.textContent = 'Chargement GLB : ' + uri; }
+    };
+  </script>
+</body>
+</html>

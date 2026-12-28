@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name">Math of Mext</string>
+    <string name="brand_title">MATH OF MEXT</string>
+    <string name="brand_studio">BLIZZARD GAME STUDIO</string>
+    <string name="brand_author">BY MULAMI</string>
+    <string name="brand_slogan">PLUS ULTRA — BEYOND LIMITS</string>
+
+    <string name="action_continue">CONTINUER</string>
+    <string name="action_next">Suivant</string>
+    <string name="action_previous">Précédent</string>
+    <string name="action_skip">Passer</string>
+    <string name="action_start">Commencer</string>
+    <string name="action_verify">Vérifier</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_send">Envoyer</string>
+    <string name="action_back">Retour</string>
+
+    <string name="onboarding_1_kicker">PARCOURS PERSONNALISÉ</string>
+    <string name="onboarding_1_title">Créez votre parcours d’apprentissage</string>
+    <string name="onboarding_1_body">Un programme progressif de 21 modules — du niveau zéro absolu jusqu’aux examens blancs officiels MEXT — adapté à votre rythme et vos acquis.</string>
+
+    <string name="onboarding_2_kicker">CARTE DES COMPÉTENCES</string>
+    <string name="onboarding_2_title">Suivez votre progression visuellement</string>
+    <string name="onboarding_2_body">Visualisez chaque compétence validée, vos prérequis verrouillés et votre niveau de maîtrise réel selon cinq critères académiques exigeants.</string>
+
+    <string name="onboarding_3_kicker">MENTORAT ADAPTATIF</string>
+    <string name="onboarding_3_title">Apprentissage intelligent</string>
+    <string name="onboarding_3_body">Un professeur IA guidé par un moteur de vérification mathématique déterministe pour expliquer, corriger et préparer vos examens sans hallucination.</string>
+
+    <string name="nav_home">Accueil</string>
+    <string name="nav_curriculum">Programme</string>
+    <string name="nav_professor">Prof. IA</string>
+    <string name="nav_mext">MEXT</string>
+    <string name="nav_studio">Univers</string>
+
+    <string name="cd_professor_avatar">Portrait du professeur intelligent Math of Mext</string>
+    <string name="cd_onboarding_visual">Illustration 3D du parcours Math of Mext</string>
+    <string name="cd_brand_emblem">Emblème Math of Mext</string>
+</resources>

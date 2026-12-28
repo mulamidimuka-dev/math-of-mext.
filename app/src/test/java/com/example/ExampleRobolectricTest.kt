@@ -1,0 +1,61 @@
+package com.example
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.example.data.local.AppPreferences
+import com.example.data.local.MathOfMextDatabase
+import com.example.data.repository.LearningRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class ExampleRobolectricTest {
+    private lateinit var db: MathOfMextDatabase
+    private lateinit var repository: LearningRepository
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, MathOfMextDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        repository = LearningRepository(db, AppPreferences(context))
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+    }
+
+    @Test
+    fun appResources_matchMathOfMextIdentity() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals("Math of Mext", context.getString(R.string.app_name))
+        assertEquals("MATH OF MEXT", context.getString(R.string.brand_title))
+        assertEquals("BLIZZARD GAME STUDIO", context.getString(R.string.brand_studio))
+        assertEquals("BY MULAMI", context.getString(R.string.brand_author))
+    }
+
+    @Test
+    fun offlineDatabase_seedsAll23ModulesAndDefaultAvatars() = runTest {
+        repository.ensureSeeded()
+        val modules = repository.modules.first()
+        val avatars = repository.avatars.first()
+        // 23 modules: les 21 modules d'origine + MOD_21 (Formes géométriques de base) et
+        // MOD_22 (Vecteurs), ajoutés lors de la reconstruction "Zéro Absolu → Plus Ultra".
+        assertEquals(23, modules.size)
+        assertTrue(avatars.size >= 3)
+        assertEquals("AVAILABLE", modules.first { it.id == "MOD_00" }.masteryStatus)
+        assertEquals("LOCKED", modules.first { it.id == "MOD_01" }.masteryStatus)
+    }
+}
