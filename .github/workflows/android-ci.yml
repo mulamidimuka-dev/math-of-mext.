@@ -46,6 +46,16 @@ jobs:
       - name: Rendre gradlew exécutable
         run: chmod +x ./gradlew
 
+      - name: Générer le debug.keystore standard (requis par signingConfigs "debugConfig" d'AI Studio)
+        run: |
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "C=US, O=Android, CN=Android Debug"
+
       - name: Tests unitaires JVM (app:testDebugUnitTest)
         run: ./gradlew :app:testDebugUnitTest --stacktrace
 
