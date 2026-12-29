@@ -104,7 +104,7 @@ fun StudioAndUniverseScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "MOTEUR 3D WEBGL2 / BABYLON.JS PRÊT GLB-GLTF",
+                            text = "MOTEUR BABYLON.JS · PERSONNAGE 3D RÉEL",
                             style = MaterialTheme.typography.labelSmall,
                             color = ElectricBlue
                         )
@@ -117,7 +117,9 @@ fun StudioAndUniverseScreen(
                     BabylonPreviewWebView(
                         tier = performanceTier,
                         accentHex = activeAvatar?.accentColorHex ?: "#8B5CF6",
-                        label = "${activeAvatar?.outfitName ?: "Modèle"} · Prêt GLB/GLTF",
+                        label = "${activeAvatar?.outfitName ?: "Modèle"} · Avatar 3D réel",
+                        archetype = activeAvatar?.archetype ?: "Féminin",
+                        hairStyle = activeAvatar?.hairStyle ?: "Cheveux longs",
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(210.dp)
@@ -345,17 +347,52 @@ private fun OptionRow(
     }
 }
 
+/**
+ * Correspondance entre les choix cosmétiques du Studio (libellés FR affichés
+ * à l'écran) et les vraies clés de fichiers GLTF embarquées dans
+ * app/src/main/assets/avatar3d/models/. Introduite le 29/12/2026 quand les
+ * personnages réels (Superhero_Male/Female_FullBody + coiffures issues de la
+ * bibliothèque d'assets BGS, trouvées sur Dropbox) ont remplacé l'ancien
+ * placeholder Canvas2D — avant cette date, "hairStyle" n'était qu'un texte
+ * cosmétique qui ne chargeait jamais rien de réel en 3D.
+ *
+ * Il n'existe pas de corps "Neutre" dans la bibliothèque d'assets (seulement
+ * masculin/féminin) : l'archétype "Neutre" retombe sur le corps féminin par
+ * défaut, faute d'un troisième modèle — c'est un choix technique assumé, pas
+ * une tentative de faire croire qu'un 3e modèle existe.
+ */
+private fun archetypeToGenderKey(archetype: String): String =
+    if (archetype.equals("Masculin", ignoreCase = true)) "male" else "female"
+
+private fun archetypeToBrowKey(archetype: String): String =
+    if (archetype.equals("Féminin", ignoreCase = true)) "eyebrows_female" else "eyebrows_regular"
+
+private fun hairStyleToAssetKey(hairStyle: String): String = when (hairStyle) {
+    "Rasé structuré" -> "hair_buzzed"
+    "Rasé court (coupe féminine)" -> "hair_buzzed_female"
+    "Cheveux longs" -> "hair_long"
+    "Chignon haut" -> "hair_buns"
+    else -> "hair_long" // libellé inconnu (ancien profil persisté avant ce changement) : repli raisonnable plutôt qu'un écran vide
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun BabylonPreviewWebView(
     tier: PerformanceTier,
     accentHex: String,
     label: String,
+    archetype: String,
+    hairStyle: String,
     modifier: Modifier = Modifier
 ) {
     val encodedAccent = Uri.encode(accentHex)
     val encodedLabel = Uri.encode(label)
-    val url = "file:///android_asset/babylon_preview.html?tier=${tier.name}&accent=$encodedAccent&label=$encodedLabel"
+    val genderKey = archetypeToGenderKey(archetype)
+    val hairKey = hairStyleToAssetKey(hairStyle)
+    val browKey = archetypeToBrowKey(archetype)
+    val url = "file:///android_asset/babylon_preview.html" +
+        "?tier=${tier.name}&accent=$encodedAccent&label=$encodedLabel" +
+        "&gender=$genderKey&hair=$hairKey&brow=$browKey"
 
     AndroidView(
         modifier = modifier,

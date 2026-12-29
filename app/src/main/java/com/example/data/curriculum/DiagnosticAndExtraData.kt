@@ -139,25 +139,30 @@ object StudioCatalog {
     val DEFAULT_AVATARS = listOf(
         AvatarProfileEntity(
             id = "AV_REN", displayName = "Ren (Stratège)", archetype = "Masculin",
-            hairStyle = "Structuré futuriste", accentColorHex = "#8B5CF6",
+            hairStyle = "Rasé structuré", accentColorHex = "#8B5CF6",
             outfitName = "Uniforme Académie Nocturne", accessory = "Lunettes holographiques",
             pose = "Analytique", expression = "Concentré", isSelected = true
         ),
         AvatarProfileEntity(
             id = "AV_HANA", displayName = "Hana (Prodige)", archetype = "Féminin",
-            hairStyle = "Carré asymétrique", accentColorHex = "#EC4899",
+            hairStyle = "Cheveux longs", accentColorHex = "#EC4899",
             outfitName = "Blazer Magenta MEXT", accessory = "Écouteurs neuraux",
             pose = "Déterminée", expression = "Confiante", isSelected = false
         ),
         AvatarProfileEntity(
             id = "AV_SORA", displayName = "Sora (Explorateur)", archetype = "Neutre",
-            hairStyle = "Ondulé court", accentColorHex = "#38BDF8",
+            hairStyle = "Chignon haut", accentColorHex = "#38BDF8",
             outfitName = "Manteau Blizzard Cyber", accessory = "Anneau sigma lumineux",
             pose = "Ouverte", expression = "Souriant", isSelected = false
         )
     )
 
-    val HAIR_STYLES = listOf("Structuré futuriste", "Carré asymétrique", "Ondulé court", "Queue haute", "Brossé élégant")
+    // Les 4 libellés ci-dessous sont désormais adossés à de vrais fichiers GLTF
+    // (app/src/main/assets/avatar3d/models/) depuis l'intégration du 28/12/2026 —
+    // voir StudioAndUniverseScreen.hairStyleToAssetKey(). Avant cette date, c'était
+    // du texte cosmétique qui ne chargeait jamais rien de réel ; la liste a été
+    // réduite de 5 à 4 pour ne proposer que des coiffures qui existent vraiment.
+    val HAIR_STYLES = listOf("Rasé structuré", "Rasé court (coupe féminine)", "Cheveux longs", "Chignon haut")
     val OUTFITS = listOf("Uniforme Académie Nocturne", "Blazer Magenta MEXT", "Manteau Blizzard Cyber", "Tenue Gala Tokyo")
     val ACCESSORIES = listOf("Lunettes holographiques", "Écouteurs neuraux", "Anneau sigma lumineux", "Broche Plus Ultra", "Aucun")
     val POSES = listOf("Analytique", "Déterminée", "Ouverte", "Victoire")

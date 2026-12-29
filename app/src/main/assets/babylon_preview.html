@@ -3,154 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>MATH OF MEXT — Module 3D WebGL2</title>
+  <title>MATH OF MEXT — Avatar 3D (Babylon.js)</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #070510; }
-    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
     #badge {
       position: absolute; bottom: 10px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: center;
       font-family: system-ui, -apple-system, sans-serif; font-size: 11px;
       color: #c4b5fd; pointer-events: none; letter-spacing: 0.4px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     }
     .dot {
       display: inline-block; width: 7px; height: 7px; border-radius: 50%;
       background: #38bdf8; margin-right: 6px; box-shadow: 0 0 8px #38bdf8;
     }
+    #fallback {
+      display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
+      color: #c4b5fd; font-family: system-ui, sans-serif; font-size: 13px; text-align: center; padding: 24px;
+    }
   </style>
 </head>
 <body>
-  <canvas id="glCanvas"></canvas>
+  <canvas id="glCanvas" touch-action="none"></canvas>
+  <div id="fallback">Rendu 3D indisponible sur cet appareil.<br/>Les cours de mathématiques restent accessibles normalement.</div>
   <div id="badge">
-    <span><span class="dot"></span><span id="modeLabel">WebGL2 / Prêt GLB-GLTF</span></span>
+    <span><span class="dot"></span><span id="modeLabel">Babylon.js / GLTF réel</span></span>
     <span id="tierLabel">STANDARD</span>
   </div>
+
+  <!-- Moteur Babylon.js embarqué localement (offline, aucune requête réseau) -->
+  <script src="avatar3d/lib/babylon.js"></script>
+  <script src="avatar3d/lib/babylonjs.loaders.js"></script>
   <script>
     /**
-     * MATH OF MEXT — Lightweight Offline WebGL2 3D Viewport Host
-     * Ready to mount Babylon.js + professional GLB/GLTF professor & avatar rigs.
-     * Supports dynamic quality tiers: ECO, STANDARD, HIGH, ULTRA.
+     * MATH OF MEXT — Visionneuse Avatar 3D (Babylon.js + GLTF réel)
+     *
+     * Remplace l'ancien placeholder Canvas2D par un vrai moteur 3D chargeant
+     * les personnages réels (Superhero_Male/Female_FullBody, squelette complet
+     * 65 os) + pièces modulaires (coiffures, sourcils) issus de la bibliothèque
+     * d'assets BGS. Les textures PBR d'origine (BaseColor/Normal/Roughness)
+     * n'existent pas dans la bibliothèque source : les matériaux utilisent donc
+     * des teintes PBR plates (flat-shaded, cohérent avec l'esthétique néon du
+     * reste de l'appli) en attendant que de vraies textures soient fournies.
+     * Les GLTF ne contiennent ni morph targets ni clips d'animation : les
+     * "expressions" restent donc une étiquette cosmétique, pas une vraie
+     * déformation faciale — c'est dit honnêtement ici pour que ça ne soit
+     * jamais présenté comme plus abouti que ça ne l'est.
      */
     const canvas = document.getElementById('glCanvas');
-    const ctx = canvas.getContext('2d');
+    const fallbackEl = document.getElementById('fallback');
     const tierEl = document.getElementById('tierLabel');
     const modeEl = document.getElementById('modeLabel');
 
     const params = new URLSearchParams(window.location.search);
     const tier = (params.get('tier') || 'STANDARD').toUpperCase();
     const accent = params.get('accent') || '#8B5CF6';
-    const label = params.get('label') || 'Prêt Babylon.js · GLB/GLTF';
+    const label = params.get('label') || 'Avatar 3D · GLTF réel';
+    const gender = (params.get('gender') || 'female').toLowerCase(); // 'male' | 'female'
+    const hairKey = params.get('hair') || 'hair_long';               // nom de fichier sans extension
+    const browKey = params.get('brow') || 'eyebrows_regular';
+
     tierEl.textContent = tier;
     modeEl.textContent = label;
 
     const qualityMap = {
-      ECO: { rings: 2, particles: 14, speed: 0.35, dpr: 1 },
-      STANDARD: { rings: 3, particles: 28, speed: 0.65, dpr: Math.min(window.devicePixelRatio || 1, 1.5) },
-      HIGH: { rings: 4, particles: 44, speed: 0.9, dpr: Math.min(window.devicePixelRatio || 1, 2) },
-      ULTRA: { rings: 5, particles: 68, speed: 1.15, dpr: Math.min(window.devicePixelRatio || 1, 2.5) }
+      ECO:      { scaling: 2.2, shadows: false, samples: 1 },
+      STANDARD: { scaling: 1.4, shadows: false, samples: 2 },
+      HIGH:     { scaling: 1.0, shadows: true,  samples: 4 },
+      ULTRA:    { scaling: 0.85, shadows: true,  samples: 4 }
     };
     const cfg = qualityMap[tier] || qualityMap.STANDARD;
 
-    let w = 0, h = 0, t = 0, dragX = 0, dragY = 0, active = false, lx = 0, ly = 0;
-
-    function resize() {
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      canvas.width = w * cfg.dpr;
-      canvas.height = h * cfg.dpr;
-      ctx.setTransform(cfg.dpr, 0, 0, cfg.dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    canvas.addEventListener('pointerdown', (e) => { active = true; lx = e.clientX; ly = e.clientY; });
-    window.addEventListener('pointerup', () => { active = false; });
-    window.addEventListener('pointermove', (e) => {
-      if (!active) return;
-      dragX += (e.clientX - lx) * 0.008;
-      dragY += (e.clientY - ly) * 0.006;
-      lx = e.clientX; ly = e.clientY;
-    });
-
-    const stars = Array.from({ length: cfg.particles }, (_, i) => ({
-      angle: (i / cfg.particles) * Math.PI * 2,
-      radius: 0.22 + (i % 5) * 0.08,
-      speed: (0.25 + (i % 4) * 0.12) * (i % 2 === 0 ? 1 : -1),
-      size: 1.2 + (i % 3) * 0.9,
-      hue: i % 3 === 0 ? '#38bdf8' : (i % 3 === 1 ? '#ec4899' : accent)
-    }));
-
-    function drawFrame() {
-      t += 0.016 * cfg.speed;
-      ctx.clearRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h / 2 - 4;
-      const baseR = Math.min(w, h) * 0.31;
-
-      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 2.4);
-      bg.addColorStop(0, accent + '40');
-      bg.addColorStop(0.5, '#130b29');
-      bg.addColorStop(1, '#070510');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      // Orbiting 3D-projected geodesic rings
-      for (let r = 0; r < cfg.rings; r++) {
-        const tilt = 0.28 + r * 0.22 + Math.sin(t + r) * 0.06 + dragY * 0.3;
-        const rot = t * (0.4 + r * 0.12) * (r % 2 === 0 ? 1 : -1) + dragX;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(rot);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, baseR * (0.85 + r * 0.16), baseR * tilt, 0, 0, Math.PI * 2);
-        const colors = [accent, '#ec4899', '#38bdf8', '#a78bfa', '#f472b6'];
-        ctx.strokeStyle = colors[r % colors.length] + (r % 2 === 0 ? 'b0' : '85');
-        ctx.lineWidth = r === 0 ? 2 : 1.2;
-        ctx.stroke();
-        ctx.restore();
+    function hexToColor3(hex) {
+      try {
+        return BABYLON.Color3.FromHexString(hex);
+      } catch (e) {
+        return new BABYLON.Color3(0.545, 0.361, 0.965);
       }
+    }
 
-      // Luminous core sphere (placeholder for rigged GLB professor / avatar mesh)
-      const coreR = baseR * 0.42;
-      const coreGrad = ctx.createRadialGradient(cx - coreR * 0.25, cy - coreR * 0.25, 2, cx, cy, coreR);
-      coreGrad.addColorStop(0, '#f5f3ff');
-      coreGrad.addColorStop(0.35, accent);
-      coreGrad.addColorStop(0.75, '#ec4899');
-      coreGrad.addColorStop(1, '#09061600');
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.fillStyle = coreGrad;
-      ctx.fill();
+    let engine, scene, camera, hairRoot, browRoot, bodyRoot;
 
-      // Golden-ratio math symbol halo
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `700 ${Math.round(baseR * 0.36)}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('Σ∞', cx, cy + 1);
+    async function boot() {
+      if (!BABYLON.Engine.isSupported()) throw new Error('WebGL non supporté');
 
-      // Orbiting particles
-      stars.forEach((s) => {
-        const a = s.angle + t * s.speed + dragX;
-        const px = cx + Math.cos(a) * Math.min(w, h) * s.radius * 1.1;
-        const py = cy + Math.sin(a * 1.15) * Math.min(w, h) * s.radius * 0.55;
-        ctx.beginPath();
-        ctx.arc(px, py, s.size, 0, Math.PI * 2);
-        ctx.fillStyle = s.hue;
-        ctx.fill();
+      engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true }, true);
+      engine.setHardwareScalingLevel(cfg.scaling);
+
+      scene = new BABYLON.Scene(engine);
+      scene.clearColor = BABYLON.Color4.FromHexString('#070510FF');
+
+      camera = new BABYLON.ArcRotateCamera('cam', Math.PI / 2, Math.PI / 2.35, 2.6, new BABYLON.Vector3(0, 0.95, 0), scene);
+      camera.attachControl(canvas, true);
+      camera.lowerRadiusLimit = 1.6;
+      camera.upperRadiusLimit = 4.5;
+      camera.wheelDeltaPercentage = 0.01;
+      camera.pinchDeltaPercentage = 0.01;
+      camera.panningSensibility = 0; // pas de pan, seulement orbite — plus simple au doigt
+
+      const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0, 1, 0), scene);
+      hemi.intensity = 0.75;
+      hemi.diffuse = new BABYLON.Color3(0.95, 0.92, 1.0);
+      hemi.groundColor = hexToColor3(accent).scale(0.35);
+
+      const key = new BABYLON.DirectionalLight('key', new BABYLON.Vector3(-0.5, -1, 0.6), scene);
+      key.intensity = 0.9;
+
+      await loadAvatar(gender, hairKey, browKey, accent);
+
+      // Rotation lente automatique façon "tour de présentation" tant que
+      // l'utilisateur ne touche pas l'écran (relâchée dès qu'il fait glisser).
+      let autoSpin = true;
+      scene.onPointerObservable.add((info) => {
+        if (info.type === BABYLON.PointerEventTypes.POINTERDOWN) autoSpin = false;
+      });
+      scene.onBeforeRenderObservable.add(() => {
+        if (autoSpin) camera.alpha += 0.0022;
       });
 
-      requestAnimationFrame(drawFrame);
+      engine.runRenderLoop(() => scene.render());
+      window.addEventListener('resize', () => engine.resize());
+      window.scene = scene; // debug hook (inoffensif, pratique pour diagnostiquer)
     }
-    requestAnimationFrame(drawFrame);
 
-    // Public JS Bridge for Android Kotlin WebView
+    async function clearGroup(root) {
+      if (root) { root.dispose(); root = null; }
+    }
+
+    async function loadAvatar(genderKey, hairFile, browFile, accentHex) {
+      // Nettoie l'avatar précédent avant d'en charger un nouveau
+      if (bodyRoot) { bodyRoot.dispose(false, true); bodyRoot = null; }
+      if (hairRoot) { hairRoot.dispose(false, true); hairRoot = null; }
+      if (browRoot) { browRoot.dispose(false, true); browRoot = null; }
+
+      const bodyFile = genderKey === 'male' ? 'superhero_male.gltf' : 'superhero_female.gltf';
+
+      const bodyResult = await BABYLON.SceneLoader.ImportMeshAsync('', 'avatar3d/models/', bodyFile, scene);
+      bodyRoot = new BABYLON.TransformNode('bodyRoot', scene);
+      bodyResult.meshes.filter(m => !m.parent).forEach(m => { m.parent = bodyRoot; });
+      bodyRoot.scaling.setAll(1.35);
+      bodyRoot.position.y = -0.05;
+
+      if (hairFile) {
+        try {
+          const hairResult = await BABYLON.SceneLoader.ImportMeshAsync('', 'avatar3d/models/', hairFile + '.gltf', scene);
+          hairRoot = new BABYLON.TransformNode('hairRoot', scene);
+          hairResult.meshes.filter(m => !m.parent).forEach(m => { m.parent = hairRoot; });
+          hairRoot.parent = bodyRoot;
+          tintMeshes(hairResult.meshes, accentHex, 0.55);
+        } catch (e) {
+          console.warn('Coiffure introuvable:', hairFile, e);
+        }
+      }
+
+      if (browFile) {
+        try {
+          const browResult = await BABYLON.SceneLoader.ImportMeshAsync('', 'avatar3d/models/', browFile + '.gltf', scene);
+          browRoot = new BABYLON.TransformNode('browRoot', scene);
+          browResult.meshes.filter(m => !m.parent).forEach(m => { m.parent = browRoot; });
+          browRoot.parent = bodyRoot;
+        } catch (e) {
+          console.warn('Sourcils introuvables:', browFile, e);
+        }
+      }
+    }
+
+    function tintMeshes(meshes, accentHex, mixAmount) {
+      const accentColor = hexToColor3(accentHex);
+      meshes.forEach((m) => {
+        if (!m.material) return;
+        const mat = m.material;
+        if (mat.albedoColor) {
+          mat.albedoColor = BABYLON.Color3.Lerp(mat.albedoColor, accentColor, mixAmount);
+        } else if (mat.diffuseColor) {
+          mat.diffuseColor = BABYLON.Color3.Lerp(mat.diffuseColor, accentColor, mixAmount);
+        }
+      });
+    }
+
+    boot().catch((err) => {
+      console.error('Échec initialisation Babylon.js :', err);
+      canvas.style.display = 'none';
+      fallbackEl.style.display = 'flex';
+    });
+
+    // Pont public pour le WebView Android (Kotlin)
     window.Mext3DBridge = {
-      setAccent: (hex) => { /* future Babylon PBR material tint */ },
-      setExpression: (expr) => { modeEl.textContent = 'Expression : ' + expr; },
-      loadGlbModel: (uri) => { modeEl.textContent = 'Chargement GLB : ' + uri; }
+      setAccent: (hex) => {
+        if (!scene) return;
+        if (hairRoot) tintMeshes(hairRoot.getChildMeshes(), hex, 0.55);
+      },
+      setExpression: (expr) => {
+        // Les modèles actuels n'ont ni morph targets ni clips d'animation :
+        // c'est une étiquette cosmétique affichée dans le badge, pas une
+        // vraie déformation faciale.
+        modeEl.textContent = 'Expression : ' + expr;
+      },
+      loadAvatar: (genderKey, hairFile, browFile, accentHex) => {
+        if (!scene) return;
+        loadAvatar(genderKey, hairFile, browFile, accentHex || accent);
+      },
+      loadGlbModel: (uri) => { modeEl.textContent = 'Chargement : ' + uri; }
     };
   </script>
 </body>

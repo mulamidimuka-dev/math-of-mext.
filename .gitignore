@@ -22,3 +22,9 @@ local.properties
 # incident du 29/12/2026). Mot de passe/alias standard "android"/"androiddebugkey",
 # aucune valeur secrète.
 .android-preview/
+# Dossier de staging brut (bruts tels que téléchargés de Dropbox, noms non
+# normalisés) utilisé pour préparer l'intégration des avatars 3D du 29/12/2026.
+# Les fichiers réellement utilisés par l'appli sont dans
+# app/src/main/assets/avatar3d/ (noms normalisés) — ce dossier n'est qu'un
+# brouillon de travail, jamais embarqué dans l'APK.
+/raw_assets_3d/
