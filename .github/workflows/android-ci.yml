@@ -46,15 +46,10 @@ jobs:
       - name: Rendre gradlew exécutable
         run: chmod +x ./gradlew
 
-      - name: Générer le debug.keystore standard (requis par signingConfigs "debugConfig" d'AI Studio)
+      - name: Vérifier la présence du debug.keystore fixe (suivi par git, pas régénéré)
         run: |
-          keytool -genkeypair -v \
-            -keystore debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "C=US, O=Android, CN=Android Debug"
+          test -f debug.keystore || { echo "::error::debug.keystore absent — voir .gitignore pour pourquoi il doit être suivi par git."; exit 1; }
+          echo "debug.keystore présent — signature stable d'un build à l'autre (voir incident du 29/12/2026 : un keystore régénéré aléatoirement à chaque run CI cassait l'installation des mises à jour sur appareil, conflit de signature)."
 
       - name: Tests unitaires JVM (app:testDebugUnitTest)
         run: ./gradlew :app:testDebugUnitTest --stacktrace

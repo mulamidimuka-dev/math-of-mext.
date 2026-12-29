@@ -15,5 +15,10 @@
 .cxx
 local.properties
 .env
-debug.keystore
+# debug.keystore : volontairement SUIVI par git (voir le fichier à la racine),
+# pas ignoré — une CI éphémère (GitHub Actions) n'a pas de ~/.android/debug.keystore
+# persistant comme un poste de dev local. Un keystore différent à chaque run
+# cassait l'installation des mises à jour sur appareil (conflit de signature,
+# incident du 29/12/2026). Mot de passe/alias standard "android"/"androiddebugkey",
+# aucune valeur secrète.
 .android-preview/
