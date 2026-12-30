@@ -178,7 +178,7 @@ object StudioCatalog {
         ),
         UniverseEnvironment(
             id = "RPG_MAP", name = "RPG WORLD MAP",
-            subtitleFr = "Carte des 23 citadelles mathématiques connectées par prérequis",
+            subtitleFr = "Carte des 24 citadelles mathématiques connectées par prérequis",
             statusFr = "Intégré au programme",
             modes = listOf("Daily Quest", "Boss Challenge")
         ),

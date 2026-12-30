@@ -10,6 +10,9 @@ import com.example.domain.model.ActivityType
  *   progresser de pré-débutant à la géométrie MEXT du MOD_13).
  * - MOD_22 "Vecteurs" (Phase 1 : confirmé absent alors que les vecteurs apparaissent dans les sujets
  *   MEXT officiels réels 2019 et 2024 — cf. produit scalaire, orthogonalité, vecteurs 2D/3D).
+ * - MOD_23 "Logique et raisonnement mathématique" (Phase 1 : relocalisé le 30/12/2026 depuis l'ancien
+ *   MOD_00 — ce contenu (implication, contraposée, contre-exemples) est légitime pour la MEXT mais
+ *   bien trop avancé pour servir de tout premier module ; MOD_00 est redevenu le vrai niveau 0).
  */
 internal fun buildPart3LessonsAndActivities(): Pair<List<LessonEntity>, List<ActivityEntity>> {
     val lessons = listOf(
@@ -48,6 +51,25 @@ internal fun buildPart3LessonsAndActivities(): Pair<List<LessonEntity>, List<Act
             evaluationSummaryFr = "Toutes les formules de base doivent être automatiques avant le MOD_13 Géométrie.",
             summaryFr = "Périmètre = contour (addition de longueurs) ; aire = surface (produit de deux dimensions).",
             revisionTipFr = "Ne confondez jamais unité de périmètre (cm) et unité d’aire (cm²)."
+        ),
+        // ===================== MOD_23 — Logique et raisonnement (relocalisé depuis MOD_00) =====================
+        LessonEntity(
+            id = "L23_1", chapterId = "MOD_23_CH1", moduleId = "MOD_23", orderIndex = 1,
+            titleFr = "Penser comme un mathématicien",
+            introductionFr = "Avant les démonstrations rigoureuses du niveau MEXT, les mathématiques exigent un langage précis : une proposition est soit vraie, soit fausse, jamais ambiguë.",
+            objectiveFr = "Distinguer une implication (P ⇒ Q), une équivalence (P ⇔ Q) et une réciproque.",
+            explanationFr = "1. Une implication « Si P alors Q » garantit Q lorsque P est vrai.\n2. La réciproque « Si Q alors P » n’est pas automatiquement vraie.\n3. La contraposée « Si non-Q alors non-P » possède toujours la même valeur de vérité que P ⇒ Q.",
+            illustratedExampleFr = "P : « n est divisible par 4 ». Q : « n est pair ».\nP ⇒ Q est vraie. La réciproque est fausse (n = 6 est pair mais non divisible par 4).",
+            interactiveDemoPromptFr = "Évaluez le contre-exemple : pour n = 6, P est faux et Q est vrai.",
+            interactiveDemoFormula = "P ⇒ Q  ≡  (¬Q ⇒ ¬P)",
+            guidedExerciseFr = "Quelle est la contraposée de « Si x > 5, alors x² > 25 » ?",
+            guidedSolutionFr = "On nie la conclusion puis l’hypothèse : « Si x² ≤ 25, alors x ≤ 5 ».",
+            independentExerciseFr = "Trouvez un contre-exemple prouvant que « Si x² = 9, alors x = 3 » est faux.",
+            detailedCorrectionFr = "x = -3 vérifie (-3)² = 9, mais x ≠ 3. L’affirmation est donc fausse sans la condition x ≥ 0.",
+            evaluationSummaryFr = "Validez les 3 activités avec au moins 75 % d’exactitude.",
+            summaryFr = "Un seul contre-exemple suffit à réfuter une généralité ; une preuve doit couvrir tous les cas.",
+            revisionTipFr = "Notez toujours les hypothèses implicites (entier naturel, réel positif, dénominateur non nul).",
+            masteryStatus = "AVAILABLE"
         )
     )
 
@@ -64,7 +86,12 @@ internal fun buildPart3LessonsAndActivities(): Pair<List<LessonEntity>, List<Act
         act("A22_2", "L22_1", "MOD_22", 2, ActivityType.NUMERIC, "Coordonnée x du vecteur allant de A(2 ; 1) à B(5 ; 5) :", emptyList(), "3", "xB − xA = 5 − 2 = 3.", "Vecteur AB = (xB − xA ; yB − yA)."),
         act("A22_3", "L22_2", "MOD_22", 1, ActivityType.NUMERIC, "Produit scalaire de u(2 ; 3) et v(−3 ; 2) :", emptyList(), "0", "2×(−3) + 3×2 = −6 + 6 = 0.", "u·v = x₁x₂ + y₁y₂."),
         act("A22_4", "L22_2", "MOD_22", 2, ActivityType.MCQ, "Si u·v = 0 et u, v non nuls, que peut-on conclure ?", listOf("u et v sont orthogonaux", "u et v sont colinéaires", "u et v sont égaux", "Rien de particulier"), "u et v sont orthogonaux", "Un produit scalaire nul entre vecteurs non nuls signifie qu’ils sont perpendiculaires.", "C’est le test d’orthogonalité du MEXT."),
-        act("A22_5", "L22_2", "MOD_22", 3, ActivityType.NUMERIC, "Valeur de k pour que u(3 ; k) et v(2 ; −6) soient orthogonaux :", emptyList(), "1", "3×2 + k×(−6) = 0 ⇒ 6 = 6k ⇒ k = 1.", "Posez u·v = 0 et résolvez.")
+        act("A22_5", "L22_2", "MOD_22", 3, ActivityType.NUMERIC, "Valeur de k pour que u(3 ; k) et v(2 ; −6) soient orthogonaux :", emptyList(), "1", "3×2 + k×(−6) = 0 ⇒ 6 = 6k ⇒ k = 1.", "Posez u·v = 0 et résolvez."),
+
+        // ===================== MOD_23 — Logique et raisonnement (relocalisé depuis MOD_00) =====================
+        act("A23_1", "L23_1", "MOD_23", 1, ActivityType.MCQ, "Quelle proposition équivaut toujours à « P ⇒ Q » ?", listOf("Q ⇒ P", "non-Q ⇒ non-P", "non-P ⇒ non-Q", "P et Q"), "non-Q ⇒ non-P", "La contraposée (non-Q ⇒ non-P) a toujours la même valeur de vérité que P ⇒ Q.", "Inversez l’ordre et niez les deux termes."),
+        act("A23_2", "L23_1", "MOD_23", 2, ActivityType.NUMERIC, "Quel entier négatif réfute « Si x² = 9 alors x = 3 » ?", emptyList(), "-3", "(-3)² = 9 mais -3 ≠ 3.", "Pensez à l’opposé de 3."),
+        act("A23_3", "L23_1", "MOD_23", 3, ActivityType.ERROR_DETECTION, "Un élève écrit : « 6 est pair, donc 6 est divisible par 4 ». Quelle est l’erreur ?", listOf("Il confond implication et réciproque", "6 est impair", "4 est premier", "Aucune erreur"), "Il confond implication et réciproque", "Divisible par 4 ⇒ pair, mais la réciproque est fausse.", "Vérifiez le sens de la flèche logique.")
     )
 
     return lessons to activities

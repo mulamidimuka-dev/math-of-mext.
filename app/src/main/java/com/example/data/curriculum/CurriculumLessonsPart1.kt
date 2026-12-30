@@ -6,28 +6,49 @@ import com.example.domain.model.ActivityType
 
 internal fun buildPart1LessonsAndActivities(): Pair<List<LessonEntity>, List<ActivityEntity>> {
     val lessons = listOf(
+        // Fix du 30/12/2026 : L00_1 contenait de la logique formelle (déplacée en L23_1, Part3.kt).
+        // Vrai contenu "niveau 0" ci-dessous : compter et comparer, avant tout calcul.
         LessonEntity(
             id = "L00_1", chapterId = "MOD_00_CH1", moduleId = "MOD_00", orderIndex = 1,
-            titleFr = "Penser comme un mathématicien",
-            introductionFr = "Avant de calculer, les mathématiques exigent un langage précis : une proposition est soit vraie, soit fausse, jamais ambiguë.",
-            objectiveFr = "Distinguer une implication (P ⇒ Q), une équivalence (P ⇔ Q) et une réciproque.",
-            explanationFr = "1. Une implication « Si P alors Q » garantit Q lorsque P est vrai.\n2. La réciproque « Si Q alors P » n’est pas automatiquement vraie.\n3. La contraposée « Si non-Q alors non-P » possède toujours la même valeur de vérité que P ⇒ Q.",
-            illustratedExampleFr = "P : « n est divisible par 4 ». Q : « n est pair ».\nP ⇒ Q est vraie. La réciproque est fausse (n = 6 est pair mais non divisible par 4).",
-            interactiveDemoPromptFr = "Évaluez le contre-exemple : pour n = 6, P est faux et Q est vrai.",
-            interactiveDemoFormula = "P ⇒ Q  ≡  (¬Q ⇒ ¬P)",
-            guidedExerciseFr = "Quelle est la contraposée de « Si x > 5, alors x² > 25 » ?",
-            guidedSolutionFr = "On nie la conclusion puis l’hypothèse : « Si x² ≤ 25, alors x ≤ 5 ».",
-            independentExerciseFr = "Trouvez un contre-exemple prouvant que « Si x² = 9, alors x = 3 » est faux.",
-            detailedCorrectionFr = "x = -3 vérifie (-3)² = 9, mais x ≠ 3. L’affirmation est donc fausse sans la condition x ≥ 0.",
+            titleFr = "Compter et reconnaître les nombres",
+            introductionFr = "Avant de faire le moindre calcul, il faut savoir compter des objets et reconnaître un nombre quand on le voit écrit.",
+            objectiveFr = "Compter des objets un par un, lire et écrire les nombres de 0 à 100, et dire lequel est le plus grand entre deux nombres.",
+            explanationFr = "1. Compter, c’est dire un nombre pour chaque objet, dans l’ordre (1, 2, 3…), sans en sauter ni en compter deux fois.\n2. Chaque nombre a un nom (« sept ») et un symbole (« 7 »).\n3. Pour comparer deux nombres : celui qu’on atteint en dernier en comptant à partir de 0 est le plus grand.",
+            illustratedExampleFr = "🍎🍎🍎🍎🍎 : en comptant 1, 2, 3, 4, 5 — il y a 5 pommes. 5 est plus grand que 3, car en comptant on arrive à 5 après être passé par 3.",
+            interactiveDemoPromptFr = "Entre 8 et 5, lequel est le plus grand ?",
+            interactiveDemoFormula = "8 > 5  se lit : « 8 est plus grand que 5 »",
+            guidedExerciseFr = "Rangez ces nombres du plus petit au plus grand : 4, 9, 1, 6.",
+            guidedSolutionFr = "En comptant depuis 0, on rencontre d’abord 1, puis 4, puis 6, puis 9 : 1, 4, 6, 9.",
+            independentExerciseFr = "Combien y a-t-il de crayons ? ✏️✏️✏️✏️✏️✏️",
+            detailedCorrectionFr = "En comptant un par un : 1, 2, 3, 4, 5, 6 — il y a 6 crayons.",
             evaluationSummaryFr = "Validez les 3 activités avec au moins 75 % d’exactitude pour débloquer le Module 01.",
-            summaryFr = "Un seul contre-exemple suffit à réfuter une généralité ; une preuve doit couvrir tous les cas.",
-            revisionTipFr = "Notez toujours les hypothèses implicites (entier naturel, réel positif, dénominateur non nul).",
+            summaryFr = "Compter, c’est associer un nombre à chaque objet, un par un, dans l’ordre, sans en oublier ni en compter deux fois.",
+            revisionTipFr = "En cas de doute, recomptez toujours depuis 1 en pointant chaque objet du doigt.",
             masteryStatus = "AVAILABLE"
         ),
+        // Fix du 30/12/2026 : ancien L01_1 (nombres négatifs/valeur absolue) scindé en deux leçons —
+        // on apprend d'abord la valeur de position sur des nombres positifs, puis les négatifs.
         LessonEntity(
             id = "L01_1", chapterId = "MOD_01_CH1", moduleId = "MOD_01", orderIndex = 1,
+            titleFr = "La valeur de position : unités, dizaines, centaines",
+            introductionFr = "Un même chiffre ne vaut pas la même chose selon sa place dans le nombre : c’est la valeur de position.",
+            objectiveFr = "Décomposer un nombre en centaines, dizaines et unités, et comparer des nombres à plusieurs chiffres.",
+            explanationFr = "1. Dans un nombre, le chiffre le plus à droite est celui des unités.\n2. Le suivant (vers la gauche) est celui des dizaines (il compte des paquets de 10).\n3. Le suivant est celui des centaines (des paquets de 100).",
+            illustratedExampleFr = "352 = 3 centaines + 5 dizaines + 2 unités = 300 + 50 + 2.",
+            interactiveDemoPromptFr = "Décomposez 148 en centaines, dizaines et unités.",
+            interactiveDemoFormula = "148 = 1×100 + 4×10 + 8×1",
+            guidedExerciseFr = "Combien de dizaines y a-t-il dans 76 ?",
+            guidedSolutionFr = "76 = 7 dizaines + 6 unités, donc 7 dizaines.",
+            independentExerciseFr = "Quel nombre correspond à 4 centaines + 2 dizaines + 9 unités ?",
+            detailedCorrectionFr = "4×100 + 2×10 + 9×1 = 400 + 20 + 9 = 429.",
+            evaluationSummaryFr = "Maîtrisez la décomposition en centaines/dizaines/unités avant d’aborder les nombres négatifs.",
+            summaryFr = "La position d’un chiffre dans un nombre détermine sa valeur réelle.",
+            revisionTipFr = "Écrivez le nombre sous chaque colonne (centaines | dizaines | unités) en cas de doute."
+        ),
+        LessonEntity(
+            id = "L01_2", chapterId = "MOD_01_CH1", moduleId = "MOD_01", orderIndex = 2,
             titleFr = "Entiers relatifs et droite graduée",
-            introductionFr = "Les ensembles ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ organisent tous les nombres utilisés jusqu’à l’examen MEXT.",
+            introductionFr = "Maintenant que vous savez comparer les nombres positifs, découvrons les nombres négatifs : les ensembles ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ organisent tous les nombres utilisés jusqu’à l’examen MEXT.",
             objectiveFr = "Comparer, encadrer et calculer la distance entre deux nombres relatifs.",
             explanationFr = "1. Sur la droite graduée, un nombre est plus petit que tout nombre situé à sa droite.\n2. La valeur absolue |a| mesure la distance à 0.\n3. La distance entre a et b vaut |b − a|.",
             illustratedExampleFr = "Entre −7 et +5 : |5 − (−7)| = |12| = 12 unités.",
@@ -41,10 +62,30 @@ internal fun buildPart1LessonsAndActivities(): Pair<List<LessonEntity>, List<Act
             summaryFr = "La distance est toujours positive ou nulle.",
             revisionTipFr = "Tracez mentalement la droite graduée avant de comparer deux nombres négatifs."
         ),
+        // Fix du 30/12/2026 : ancien L02_1 (PEMDAS multi-étapes) scindé — on explique d'abord ce que
+        // veut dire chaque opération ("additionner = ajouter"), avant les priorités opératoires.
         LessonEntity(
             id = "L02_1", chapterId = "MOD_02_CH1", moduleId = "MOD_02", orderIndex = 1,
+            titleFr = "Les quatre opérations : ce qu’elles veulent vraiment dire",
+            introductionFr = "Avant toute règle de priorité, il faut savoir ce que fait chaque opération : additionner, soustraire, multiplier, diviser.",
+            objectiveFr = "Comprendre et effectuer une addition, une soustraction, une multiplication et une division simples.",
+            explanationFr = "1. Additionner (+) signifie ajouter : réunir deux quantités.\n2. Soustraire (−) signifie enlever : retirer une quantité d’une autre.\n3. Multiplier (×) signifie ajouter plusieurs fois le même nombre.\n4. Diviser (÷) signifie partager en parts égales.",
+            illustratedExampleFr = "3 pommes + 2 pommes = 5 pommes (additionner). 4 paquets de 3 billes = 4 × 3 = 12 billes (multiplier). 12 billes partagées également entre 3 amis = 12 ÷ 3 = 4 billes chacun (diviser).",
+            interactiveDemoPromptFr = "Si on ajoute 3 pommes à un panier de 4 pommes, combien y en a-t-il en tout ?",
+            interactiveDemoFormula = "4 + 3 = 7",
+            guidedExerciseFr = "Un panier a 9 billes. On en enlève 4. Combien en reste-t-il ?",
+            guidedSolutionFr = "9 − 4 = 5 billes restantes.",
+            independentExerciseFr = "5 enfants ont chacun 3 bonbons. Combien de bonbons en tout ?",
+            detailedCorrectionFr = "5 × 3 = 15 bonbons (5 paquets de 3, ou 3 ajouté 5 fois).",
+            evaluationSummaryFr = "Validez l’addition, la soustraction, la multiplication et la division simples avant les priorités opératoires.",
+            summaryFr = "Chaque opération répond à une question concrète : combien en tout ? combien reste-t-il ? combien de fois ? combien chacun ?",
+            revisionTipFr = "En cas de doute, représentez le problème avec des objets ou des dessins simples.",
+            masteryStatus = "AVAILABLE"
+        ),
+        LessonEntity(
+            id = "L02_2", chapterId = "MOD_02_CH1", moduleId = "MOD_02", orderIndex = 2,
             titleFr = "Priorités opératoires et calcul mental",
-            introductionFr = "Une erreur de priorité opératoire coûte des points gratuits aux QCM chronométrés.",
+            introductionFr = "Une fois les quatre opérations maîtrisées une par une, il faut savoir dans quel ordre les effectuer quand elles sont combinées : une erreur de priorité opératoire coûte des points gratuits aux QCM chronométrés.",
             objectiveFr = "Appliquer rigoureusement PEMDAS et les astuces de distributivité.",
             explanationFr = "1. Parenthèses d’abord.\n2. Exposants et racines.\n3. Multiplications et divisions de gauche à droite.\n4. Additions et soustractions de gauche à droite.",
             illustratedExampleFr = "18 − 2 × (3 + 4) = 18 − 2 × 7 = 18 − 14 = 4.",
@@ -197,18 +238,26 @@ internal fun buildPart1LessonsAndActivities(): Pair<List<LessonEntity>, List<Act
     )
 
     val activities = listOf(
-        // MOD_00
-        act("A00_1", "L00_1", "MOD_00", 1, ActivityType.MCQ, "Quelle proposition équivaut toujours à « P ⇒ Q » ?", listOf("Q ⇒ P", "non-Q ⇒ non-P", "non-P ⇒ non-Q", "P et Q"), "non-Q ⇒ non-P", "La contraposée (non-Q ⇒ non-P) a toujours la même valeur de vérité que P ⇒ Q.", "Inversez l’ordre et niez les deux termes."),
-        act("A00_2", "L00_1", "MOD_00", 2, ActivityType.NUMERIC, "Quel entier négatif réfute « Si x² = 9 alors x = 3 » ?", emptyList(), "-3", "(-3)² = 9 mais -3 ≠ 3.", "Pensez à l’opposé de 3."),
-        act("A00_3", "L00_1", "MOD_00", 3, ActivityType.ERROR_DETECTION, "Un élève écrit : « 6 est pair, donc 6 est divisible par 4 ». Quelle est l’erreur ?", listOf("Il confond implication et réciproque", "6 est impair", "4 est premier", "Aucune erreur"), "Il confond implication et réciproque", "Divisible par 4 ⇒ pair, mais la réciproque est fausse.", "Vérifiez le sens de la flèche logique."),
-        // MOD_01
-        act("A01_1", "L01_1", "MOD_01", 1, ActivityType.NUMERIC, "Calculez la distance |5 − (−7)| sur la droite graduée.", emptyList(), "12", "5 − (−7) = 5 + 7 = 12.", "Soustraire un négatif revient à additionner son opposé."),
-        act("A01_2", "L01_1", "MOD_01", 2, ActivityType.MCQ, "Quel nombre est le plus petit ?", listOf("-15", "-9", "-2", "0"), "-15", "Sur la droite graduée, −15 est le plus à gauche.", "Plus un négatif a une grande distance à 0, plus il est petit."),
-        act("A01_3", "L01_1", "MOD_01", 3, ActivityType.NUMERIC, "Évaluez |−8 − 5|.", emptyList(), "13", "−8 − 5 = −13, dont la valeur absolue est 13.", "La valeur absolue est toujours ≥ 0."),
-        // MOD_02
-        act("A02_1", "L02_1", "MOD_02", 1, ActivityType.NUMERIC, "Calculez 18 − 2 × (3 + 4).", emptyList(), "4", "Parenthèses : 7 ; multiplication : 14 ; 18 − 14 = 4.", "Respectez PEMDAS."),
-        act("A02_2", "L02_1", "MOD_02", 2, ActivityType.TIMED, "Calcul mental rapide : 24 ÷ 6 × 2 = ?", emptyList(), "8", "De gauche à droite : 4 × 2 = 8.", "÷ et × ont la même priorité.", timeLimitSec = 25),
-        act("A02_3", "L02_1", "MOD_02", 3, ActivityType.NUMERIC, "Calculez 7 + 3 × (10 − 4) ÷ 2.", emptyList(), "16", "7 + 3 × 6 ÷ 2 = 7 + 9 = 16.", "Commencez par (10 − 4)."),
+        // MOD_00 — vrai niveau 0 : compter et comparer (fix du 30/12/2026)
+        act("A00_1", "L00_1", "MOD_00", 1, ActivityType.NUMERIC, "Combien y a-t-il d’étoiles ? ⭐⭐⭐⭐", emptyList(), "4", "En comptant un par un : 1, 2, 3, 4.", "Pointez chaque étoile du doigt en comptant."),
+        act("A00_2", "L00_1", "MOD_00", 2, ActivityType.MCQ, "Quel est le plus grand nombre ?", listOf("12", "21", "9", "15"), "21", "21 est le plus grand : il a 2 dizaines, les autres en ont au plus 1.", "Comparez d’abord le chiffre des dizaines."),
+        act("A00_3", "L00_1", "MOD_00", 3, ActivityType.MCQ, "Comment écrit-on le nombre « treize » en chiffres ?", listOf("30", "13", "31", "3"), "13", "« Treize » s’écrit 13 : un 1 (dizaine) suivi d’un 3 (unités).", "Treize = dix + trois."),
+        // MOD_01 — L01_1 : valeur de position (nouveau, fix du 30/12/2026)
+        act("A01_1", "L01_1", "MOD_01", 1, ActivityType.NUMERIC, "Combien de dizaines y a-t-il dans 76 ?", emptyList(), "7", "76 = 7 dizaines + 6 unités.", "La dizaine est l’avant-dernier chiffre en partant de la droite."),
+        act("A01_2", "L01_1", "MOD_01", 2, ActivityType.NUMERIC, "Quel nombre correspond à 4 centaines + 2 dizaines + 9 unités ?", emptyList(), "429", "400 + 20 + 9 = 429.", "Additionnez centaines, dizaines et unités."),
+        act("A01_3", "L01_1", "MOD_01", 3, ActivityType.MCQ, "Quel est le plus grand : 352 ou 349 ?", listOf("352", "349", "Ils sont égaux", "Impossible à dire"), "352", "Les centaines sont égales (3), mais 352 a 5 dizaines contre 4 pour 349.", "Comparez chiffre par chiffre en partant de la gauche."),
+        // MOD_01 — L01_2 : entiers relatifs (ancien contenu de L01_1, déplacé)
+        act("A01_4", "L01_2", "MOD_01", 1, ActivityType.NUMERIC, "Calculez la distance |5 − (−7)| sur la droite graduée.", emptyList(), "12", "5 − (−7) = 5 + 7 = 12.", "Soustraire un négatif revient à additionner son opposé."),
+        act("A01_5", "L01_2", "MOD_01", 2, ActivityType.MCQ, "Quel nombre est le plus petit ?", listOf("-15", "-9", "-2", "0"), "-15", "Sur la droite graduée, −15 est le plus à gauche.", "Plus un négatif a une grande distance à 0, plus il est petit."),
+        act("A01_6", "L01_2", "MOD_01", 3, ActivityType.NUMERIC, "Évaluez |−8 − 5|.", emptyList(), "13", "−8 − 5 = −13, dont la valeur absolue est 13.", "La valeur absolue est toujours ≥ 0."),
+        // MOD_02 — L02_1 : les 4 opérations de base (nouveau, fix du 30/12/2026)
+        act("A02_1", "L02_1", "MOD_02", 1, ActivityType.NUMERIC, "3 pommes + 2 pommes = ?", emptyList(), "5", "Additionner, c’est réunir : 3 + 2 = 5.", "Comptez les deux groupes ensemble."),
+        act("A02_2", "L02_1", "MOD_02", 2, ActivityType.NUMERIC, "Un panier a 9 billes. On en enlève 4. Combien en reste-t-il ?", emptyList(), "5", "Soustraire, c’est enlever : 9 − 4 = 5.", "Retirez 4 du total de départ."),
+        act("A02_3", "L02_1", "MOD_02", 3, ActivityType.NUMERIC, "5 enfants ont chacun 3 bonbons. Combien de bonbons en tout ?", emptyList(), "15", "Multiplier, c’est ajouter plusieurs fois : 5 × 3 = 15.", "C’est 3 ajouté 5 fois, ou 5 paquets de 3."),
+        // MOD_02 — L02_2 : priorités opératoires (ancien contenu de L02_1, déplacé)
+        act("A02_4", "L02_2", "MOD_02", 1, ActivityType.NUMERIC, "Calculez 18 − 2 × (3 + 4).", emptyList(), "4", "Parenthèses : 7 ; multiplication : 14 ; 18 − 14 = 4.", "Respectez PEMDAS."),
+        act("A02_5", "L02_2", "MOD_02", 2, ActivityType.TIMED, "Calcul mental rapide : 24 ÷ 6 × 2 = ?", emptyList(), "8", "De gauche à droite : 4 × 2 = 8.", "÷ et × ont la même priorité.", timeLimitSec = 25),
+        act("A02_6", "L02_2", "MOD_02", 3, ActivityType.NUMERIC, "Calculez 7 + 3 × (10 − 4) ÷ 2.", emptyList(), "16", "7 + 3 × 6 ÷ 2 = 7 + 9 = 16.", "Commencez par (10 − 4)."),
         // MOD_03
         act("A03_1", "L03_1", "MOD_03", 1, ActivityType.NUMERIC, "Calculez 2/3 + 1/4 (répondez sous forme a/b).", emptyList(), "11/12", "8/12 + 3/12 = 11/12.", "Le dénominateur commun est 12."),
         act("A03_2", "L03_1", "MOD_03", 2, ActivityType.NUMERIC, "Calculez (5/8) ÷ (15/4) (fraction irréductible).", emptyList(), "1/6", "(5/8) × (4/15) = 20/120 = 1/6.", "Multipliez par l’inverse 4/15."),

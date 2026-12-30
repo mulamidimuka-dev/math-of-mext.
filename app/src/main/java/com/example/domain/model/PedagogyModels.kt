@@ -38,7 +38,7 @@ enum class DiagnosticTopic(
     ALGEBRA("Algèbre", false, "MOD_07"),
     GEOMETRY("Géométrie", false, "MOD_13"),
     FUNCTIONS("Fonctions", false, "MOD_11"),
-    LOGIC("Raisonnement logique", false, "MOD_00")
+    LOGIC("Raisonnement logique", false, "MOD_23") // relocalisé le 30/12/2026 (MOD_00 est redevenu le vrai niveau 0)
 }
 
 enum class PerformanceTier(
@@ -88,8 +88,10 @@ data class AcademicRank(
 )
 
 object AcademicRanks {
-    // Échelle RPG recalibrée sur 23 modules et les 3 phases de la reconstruction "Zéro Absolu → Plus Ultra" :
-    // Phase 0 (0-4 modules : MOD_00, MOD_01, MOD_02, MOD_21) → Phase 1 (5-17 : MOD_03..MOD_18 + MOD_22) → Phase 2 (18-23 : MOD_19, MOD_20 + épreuves).
+    // Échelle RPG recalibrée sur 24 modules (ajout du 30/12/2026 : MOD_23 "Logique et raisonnement",
+    // relocalisé depuis l'ancien MOD_00) et les 3 phases de la reconstruction "Zéro Absolu → Plus Ultra" :
+    // Phase 0 (0-4 modules : MOD_00, MOD_01, MOD_02, MOD_21) → Phase 1 (5-18 : MOD_03..MOD_18, MOD_22, MOD_23)
+    // → Phase 2 (19-24 : MOD_19, MOD_20 + épreuves).
     val ALL = listOf(
         AcademicRank("E0", "Pré-débutant — Niveau 0", 0),
         AcademicRank("E", "Initié Fondamental", 2),
@@ -98,10 +100,10 @@ object AcademicRanks {
         AcademicRank("C+", "Ingénieur des Équations", 11),
         AcademicRank("B", "Stratège Géométrique", 13),
         AcademicRank("B+", "Héros en Devenir", 15),
-        AcademicRank("A", "Candidat MEXT", 17),
-        AcademicRank("S", "Maître MEXT", 20),
-        AcademicRank("S+", "Grand Maître MEXT", 22),
-        AcademicRank("PLUS_ULTRA", "Plus Ultra — Ultra Expert MEXT", 23)
+        AcademicRank("A", "Candidat MEXT", 18),
+        AcademicRank("S", "Maître MEXT", 21),
+        AcademicRank("S+", "Grand Maître MEXT", 23),
+        AcademicRank("PLUS_ULTRA", "Plus Ultra — Ultra Expert MEXT", 24)
     )
 
     fun resolve(masteredModules: Int): AcademicRank =

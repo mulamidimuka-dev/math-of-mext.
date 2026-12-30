@@ -48,9 +48,11 @@ class MathOfMextEnginesTest {
     }
 
     @Test
-    fun curriculumCatalog_containsAll23Modules_andOnlyMod00IsAvailable() {
+    fun curriculumCatalog_containsAll24Modules_andOnlyMod00IsAvailable() {
         val seed = CurriculumCatalog.buildSeed()
-        assertEquals(23, seed.modules.size)
+        // 24 depuis le 30/12/2026 : ajout de MOD_23 "Logique et raisonnement", relocalisé depuis
+        // l'ancien MOD_00 (contenu trop avancé — implication/contraposée — pour un vrai niveau 0).
+        assertEquals(24, seed.modules.size)
         val available = seed.modules.filter { it.masteryStatus == MasteryStatus.AVAILABLE.name }
         assertEquals(1, available.size)
         assertEquals("MOD_00", available.first().id)
@@ -68,10 +70,10 @@ class MathOfMextEnginesTest {
     fun curriculumCatalog_sequenceOrderPlacesMod21And22AtTheirTruePedagogicalPosition() {
         val seed = CurriculumCatalog.buildSeed()
 
-        // sequenceOrder must be a clean 0..22 permutation (never equal to the fixed `number` field
-        // for MOD_21/MOD_22, which were inserted later without renumbering existing modules).
+        // sequenceOrder must be a clean 0..23 permutation (never equal to the fixed `number` field
+        // for MOD_21/MOD_22/MOD_23, which were inserted later without renumbering existing modules).
         val sequenceOrders = seed.modules.map { it.sequenceOrder }.sorted()
-        assertEquals((0..22).toList(), sequenceOrders)
+        assertEquals((0..23).toList(), sequenceOrders)
 
         val ordered = seed.modules.sortedBy { it.sequenceOrder }
         val orderedIds = ordered.map { it.id }
@@ -83,6 +85,11 @@ class MathOfMextEnginesTest {
         // MOD_22 (Vecteurs, phase 1) belongs right after MOD_13 and before MOD_14.
         assertTrue(orderedIds.indexOf("MOD_22") > orderedIds.indexOf("MOD_13"))
         assertTrue(orderedIds.indexOf("MOD_22") < orderedIds.indexOf("MOD_14"))
+
+        // MOD_23 (Logique et raisonnement, relocalisé depuis l'ancien MOD_00 le 30/12/2026) belongs
+        // right after MOD_09 and before MOD_10 — only once the algebra prerequisites (MOD_08) are in place.
+        assertTrue(orderedIds.indexOf("MOD_23") > orderedIds.indexOf("MOD_09"))
+        assertTrue(orderedIds.indexOf("MOD_23") < orderedIds.indexOf("MOD_10"))
 
         // Ordering by `number` ASC (the old, buggy behavior) would instead push both to the very end —
         // guard explicitly against ever regressing back to that.
@@ -118,11 +125,12 @@ class MathOfMextEnginesTest {
         assertFalse(MasteryEngine.arePrerequisitesMet(mod01, initialMap))
 
         // Perfect independent attempts on MOD_00 activities unlock MOD_01
+        // (réponses conformes au contenu "vrai niveau 0" de MOD_00 depuis le 30/12/2026 : compter/comparer)
         val attempts = listOf(
-            AttemptEntity(1, "L00_1", "MOD_00", "A00_1", "non-Q ⇒ non-P", true, false, 12, 100L),
-            AttemptEntity(2, "L00_1", "MOD_00", "A00_2", "-3", true, false, 10, 200L),
-            AttemptEntity(3, "L00_1", "MOD_00", "A00_3", "Il confond implication et réciproque", true, false, 14, 300L),
-            AttemptEntity(4, "L00_1", "MOD_00", "A00_1", "non-Q ⇒ non-P", true, false, 9, 400L)
+            AttemptEntity(1, "L00_1", "MOD_00", "A00_1", "4", true, false, 12, 100L),
+            AttemptEntity(2, "L00_1", "MOD_00", "A00_2", "21", true, false, 10, 200L),
+            AttemptEntity(3, "L00_1", "MOD_00", "A00_3", "13", true, false, 14, 300L),
+            AttemptEntity(4, "L00_1", "MOD_00", "A00_1", "4", true, false, 9, 400L)
         )
         val criteria = MasteryEngine.evaluateCriteria(attempts, 3)
         val status = MasteryEngine.resolveStatus(mod00, criteria, true, true)
@@ -137,8 +145,8 @@ class MathOfMextEnginesTest {
         val seed = CurriculumCatalog.buildSeed()
         val mod00 = seed.modules.first { it.id == "MOD_00" }
         val failedAttempts = listOf(
-            AttemptEntity(1, "L00_1", "MOD_00", "A00_1", "Q ⇒ P", false, true, 20, 100L),
-            AttemptEntity(2, "L00_1", "MOD_00", "A00_2", "3", false, true, 25, 200L)
+            AttemptEntity(1, "L00_1", "MOD_00", "A00_1", "3", false, true, 20, 100L),
+            AttemptEntity(2, "L00_1", "MOD_00", "A00_2", "9", false, true, 25, 200L)
         )
         val criteria = MasteryEngine.evaluateCriteria(failedAttempts, 3)
         val remediation = MasteryEngine.buildRemediationPlan(mod00, criteria)

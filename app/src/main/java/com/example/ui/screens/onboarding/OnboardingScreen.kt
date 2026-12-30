@@ -64,7 +64,7 @@ private val ONBOARDING_PAGES = listOf(
         kickerRes = R.string.onboarding_1_kicker,
         titleRes = R.string.onboarding_1_title,
         bodyRes = R.string.onboarding_1_body,
-        badgeText = "23 MODULES · NIVEAU 0 → MEXT",
+        badgeText = "24 MODULES · NIVEAU 0 → MEXT",
         imageRes = R.drawable.img_onboarding_pathway
     ),
     OnboardingPageData(

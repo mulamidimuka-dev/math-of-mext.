@@ -56,7 +56,7 @@ import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.VioletCore
 
 private enum class CurriculumFilter(val labelFr: String) {
-    ALL("Tous (23)"),
+    ALL("Tous (24)"),
     UNLOCKED("Accessibles"),
     MEXT_CORE("Cœur MEXT")
 }

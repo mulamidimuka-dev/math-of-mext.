@@ -400,6 +400,13 @@ private fun BabylonPreviewWebView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                // Fix du 29/12/2026 : depuis Android 11 (API 30), ces deux accès sont
+                // désactivés par défaut. Babylon.js charge les modèles GLTF/BIN voisins
+                // via des requêtes JS internes sur file:///android_asset/avatar3d/models/ —
+                // sans ces deux lignes, Android bloque silencieusement ce chargement
+                // (page visible, bouton actifs, mais aucun personnage 3D ne s'affiche).
+                settings.allowFileAccessFromFileURLs = true
+                settings.allowUniversalAccessFromFileURLs = true
                 webViewClient = WebViewClient()
                 setBackgroundColor(android.graphics.Color.parseColor("#070510"))
                 loadUrl(url)

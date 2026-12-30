@@ -29,7 +29,10 @@ internal data class ModuleBluePrint(
 )
 
 internal val ALL_MODULE_BLUEPRINTS: List<ModuleBluePrint> = listOf(
-    ModuleBluePrint("MOD_00", 0, "M00", "Introduction aux mathématiques", "Logique, langage symbolique et méthode de preuve", emptyList(), 25, false, "Fondations du raisonnement", "Comprendre les énoncés, quantificateurs et stratégies de démonstration.", 0),
+    // Fix du 30/12/2026 : MOD_00 contenait de la logique formelle (P ⇒ Q, contraposée) — bien trop
+    // avancé pour un vrai "niveau 0". Ce contenu est légitime pour la MEXT mais déplacé en MOD_23
+    // (phase 1, après les équations). MOD_00 redevient le vrai point de départ : compter et comparer.
+    ModuleBluePrint("MOD_00", 0, "M00", "Les nombres et le comptage", "Compter, lire, écrire et comparer les nombres", emptyList(), 20, false, "Premiers pas avec les nombres", "Compter des objets un par un et comparer deux nombres entre 0 et 100.", 0),
     ModuleBluePrint("MOD_01", 1, "M01", "Nombres et numération", "Entiers, relatifs, base décimale et droite graduée", listOf("MOD_00"), 35, false, "Systèmes de nombres", "Maîtriser la valeur de position, l’ordre et la comparaison des nombres.", 0),
     ModuleBluePrint("MOD_02", 2, "M02", "Opérations fondamentales", "Addition, soustraction, multiplication, division et priorités", listOf("MOD_01"), 45, false, "Calcul exact et priorités", "Exécuter les quatre opérations et respecter l’ordre PEMDAS.", 0),
     ModuleBluePrint("MOD_21", 21, "M21", "Formes géométriques de base", "Vocabulaire des figures, périmètres et aires usuelles", listOf("MOD_00"), 40, false, "Géométrie plane élémentaire", "Identifier les figures usuelles et calculer périmètres et aires avec exactitude.", 0),
@@ -40,6 +43,11 @@ internal val ALL_MODULE_BLUEPRINTS: List<ModuleBluePrint> = listOf(
     ModuleBluePrint("MOD_07", 7, "M07", "Calcul littéral", "Développement, factorisation et identités remarquables", listOf("MOD_06"), 60, true, "Algèbre symbolique", "Transformer des expressions polynomiales avec rigueur.", 1),
     ModuleBluePrint("MOD_08", 8, "M08", "Équations", "Équations du 1er degré, produit nul et quadratiques", listOf("MOD_07"), 65, true, "Résolution algébrique", "Isoler l’inconnue et appliquer le discriminant Δ.", 1),
     ModuleBluePrint("MOD_09", 9, "M09", "Inéquations", "Intervalles, inversion du signe et tableaux de signes", listOf("MOD_08"), 55, true, "Ordre et intervalles", "Résoudre les inéquations linéaires et quadratiques.", 1),
+    // Relocalisé depuis MOD_00 le 30/12/2026 : ce contenu (implication, contraposée, contre-exemples)
+    // est réel et utile pour la MEXT, mais nécessite déjà l'aisance algébrique des équations/inéquations —
+    // il n'a donc plus sa place en tout premier module. Prérequis MOD_08 : il faut déjà manier une équation
+    // (ex. x² = 9) pour comprendre les exemples de ce module.
+    ModuleBluePrint("MOD_23", 23, "M23", "Logique et raisonnement mathématique", "Implication, contraposée, réciproque et contre-exemples", listOf("MOD_08"), 25, false, "Fondations du raisonnement", "Comprendre les énoncés, quantificateurs et stratégies de démonstration.", 1),
     ModuleBluePrint("MOD_10", 10, "M10", "Systèmes d’équations", "Substitution, combinaison linéaire et déterminant 2×2", listOf("MOD_08"), 60, true, "Systèmes linéaires", "Résoudre des systèmes à deux inconnues avec méthode.", 1),
     ModuleBluePrint("MOD_11", 11, "M11", "Fonctions", "Domaine, image, parité, fonctions affines et quadratiques", listOf("MOD_08", "MOD_09"), 75, true, "Analyse fonctionnelle", "Étudier le comportement des fonctions fondamentales.", 1),
     ModuleBluePrint("MOD_12", 12, "M12", "Graphiques", "Repère cartésien, pente, intersections et transformations", listOf("MOD_11"), 65, true, "Lecture et tracé", "Interpréter courbes, paraboles et décalages graphiques.", 1),
@@ -111,8 +119,9 @@ object CurriculumCatalog {
                 isMextCore = bp.isMextCore,
                 phase = bp.phase,
                 // The blueprint list above IS the true Zéro Absolu → Plus Ultra curriculum order
-                // (that's why MOD_21/MOD_22 sit right after MOD_02/MOD_13 in the list even though
-                // their `number` is 21/22) — so the declaration index is the real sequenceOrder.
+                // (that's why MOD_21/MOD_22/MOD_23 sit right after MOD_02/MOD_13/MOD_09 in the list
+                // even though their `number` is 21/22/23) — so the declaration index is the real
+                // sequenceOrder.
                 sequenceOrder = index
             )
         }

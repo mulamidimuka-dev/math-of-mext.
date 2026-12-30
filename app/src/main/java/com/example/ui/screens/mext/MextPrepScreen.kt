@@ -285,7 +285,7 @@ fun MextPrepScreen(
                                 )
                             }
                             Text(
-                                text = "${rank.minMasteredModules}/23",
+                                text = "${rank.minMasteredModules}/24",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (unlocked) StatusMastered else TextMuted
                             )

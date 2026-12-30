@@ -65,7 +65,7 @@ fun HomeScreen(
     onOpenDiagnostic: () -> Unit,
     onOpenMext: () -> Unit
 ) {
-    val totalModules = state.modules.size.coerceAtLeast(21)
+    val totalModules = state.modules.size.coerceAtLeast(24)
     val academicProgress = state.masteredCount.toFloat() / totalModules.toFloat()
     val xpInLevel = state.stats.xp % 150
     val nextModule = state.nextRecommendedModule

@@ -17,7 +17,11 @@ import androidx.room.RoomDatabase
         AvatarProfileEntity::class,
         UserStatsEntity::class
     ],
-    version = 2, // v2: added ModuleEntity.sequenceOrder (true pedagogical order, independent of `number`)
+    version = 3, // v3 (30/12/2026): contenu "Zéro Absolu" corrigé (MOD_00 = vrai niveau 0 : compter/
+    // comparer ; MOD_01/MOD_02 scindés pour partir de zéro) + nouveau MOD_23 (logique relocalisée
+    // depuis l'ancien MOD_00). fallbackToDestructiveMigration réinitialise la base locale pour que
+    // ce nouveau contenu soit bien reseedé (sans ce bump, une base déjà seedée en v2 garderait
+    // l'ancien contenu malgré la mise à jour de l'APK, car ensureSeeded() ne reseed que si vide).
     exportSchema = false
 )
 abstract class MathOfMextDatabase : RoomDatabase() {
