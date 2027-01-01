@@ -109,7 +109,7 @@ fun CurriculumScreen(
         dailyProgram
             .sortedBy { it.programDay }
             .groupBy { it.programMonth to it.programWeek }
-            .toSortedMap(compareBy({ it.key.first }, { it.key.second }))
+            .toSortedMap(compareBy({ it.first }, { it.second }))
     }
 
     LazyColumn(
