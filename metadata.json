@@ -1,6 +1,6 @@
 {
-  "name": "Math of Mext",
-  "description": "Plateforme Android offline-first de maîtrise des mathématiques et de préparation aux examens MEXT avec professeur IA intégré — Blizzard Game Studio, by Mulami.",
+  "name": "Mathematics Infinite",
+  "description": "ALL MIGHT ACADEMY — plateforme Android offline-first de maîtrise des mathématiques, du niveau zéro absolu jusqu'à la préparation aux examens MEXT et au-delà, avec professeur IA intégré — Blizzard Game Studio, by Mulami.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

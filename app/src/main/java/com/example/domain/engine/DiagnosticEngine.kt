@@ -61,7 +61,7 @@ object DiagnosticEngine {
         } else null
 
         val message = if (haltedEarly) {
-            "Bienvenue dans Math of Mext ! Le niveau zéro est un excellent point de départ : nous allons construire ensemble des bases inébranlables du Module 00 jusqu’à l’examen MEXT."
+            "Bienvenue dans Mathematics Infinite ! Le niveau zéro est un excellent point de départ : nous allons construire ensemble des bases inébranlables du Module 00 jusqu’à l’examen MEXT — et bien au-delà."
         } else if (fundamentalScore >= 0.85f && advancedScore >= 0.75f) {
             "Excellente maîtrise de base ! Votre parcours conserve l’intégralité des chapitres obligatoires pour sécuriser vos prérequis avant les examens blancs MEXT."
         } else {

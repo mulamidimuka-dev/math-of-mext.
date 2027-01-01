@@ -71,14 +71,19 @@ object CurriculumCatalog {
         val part1 = buildPart1LessonsAndActivities()
         val part2 = buildPart2LessonsAndActivities()
         val part3 = buildPart3LessonsAndActivities()
+        // "Programme du jour" (31/12/2026) — Mois 1, Semaine 1 : Jours 1/2/4/5 (le Jour 3 est
+        // déjà L00_1 dans part1). Voir CurriculumDailyProgramWeek1.kt.
+        val dailyWeek1 = buildDailyProgramWeek1LessonsAndActivities()
         lessons.addAll(part1.first)
         lessons.addAll(part2.first)
         lessons.addAll(part3.first)
         lessons.add(buildPart3Lessons2())
         lessons.add(buildPart3Lessons3())
+        lessons.addAll(dailyWeek1.first)
         activities.addAll(part1.second)
         activities.addAll(part2.second)
         activities.addAll(part3.second)
+        activities.addAll(dailyWeek1.second)
 
         ALL_MODULE_BLUEPRINTS.forEach { bp ->
             chapters.add(

@@ -83,7 +83,15 @@ data class LessonEntity(
     val summaryFr: String,
     val revisionTipFr: String,
     val masteryStatus: String = "LOCKED",
-    val lastScore: Float = 0f
+    val lastScore: Float = 0f,
+    // Ajout du 31/12/2026 — "Programme du jour" (réforme façon Brilliant/Duolingo) : quand
+    // programDay > 0, cette leçon fait partie du parcours calendaire jour par jour (Mois 1 en
+    // cours de construction). 0 = leçon non encore programmée dans le calendrier (ancien système
+    // par module uniquement, toujours valable en parallèle).
+    val programDay: Int = 0,
+    val programWeek: Int = 0,
+    val programMonth: Int = 0,
+    val dayLabelFr: String = ""
 )
 
 @Entity(
@@ -170,5 +178,13 @@ data class UserStatsEntity(
     val totalExercisesCompleted: Int = 0,
     val mockExamsPassed: Int = 0,
     val lastSyncTimestampMs: Long = 0L,
-    val pendingSyncEvents: Int = 0
+    val pendingSyncEvents: Int = 0,
+    // Ajout du 31/12/2026 : `dailyStreak` existait déjà mais n'était jamais mis à jour nulle part
+    // dans le code (champ mort depuis la génération AI Studio). Il est maintenant réellement
+    // incrémenté (LearningRepository.recordAttempt) à chaque jour calendaire où une activité du
+    // "Programme du jour" est pratiquée ; ce champ retient le dernier jour (epoch day) compté.
+    val lastStreakEpochDay: Long = 0L,
+    // Dernier jour du "Programme du jour" réellement terminé (dernière activité de la leçon
+    // répondue correctement) — pilote le verrouillage linéaire des jours dans l'écran Programme.
+    val lastCompletedProgramDay: Int = 0
 )

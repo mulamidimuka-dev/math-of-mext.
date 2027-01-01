@@ -164,7 +164,7 @@ internal fun buildPart2LessonsAndActivities(): Pair<List<LessonEntity>, List<Act
             titleFr = "Examen Blanc MEXT — Série Alpha",
             introductionFr = "Simulation complète originale inspirée du niveau requis pour la bourse MEXT (sans calculatrice).",
             objectiveFr = "Valider simultanément algèbre, trigonométrie, suites, probabilités et analyse.",
-            explanationFr = "Consignes : chaque question est chronométrée et vérifiée par le moteur déterministe Math of Mext. Les corrections détaillées expliquent chaque étape.",
+            explanationFr = "Consignes : chaque question est chronométrée et vérifiée par le moteur déterministe Mathematics Infinite. Les corrections détaillées expliquent chaque étape.",
             illustratedExampleFr = "Astuce : simplifiez avant de multiplier pour réduire le temps de calcul.",
             interactiveDemoPromptFr = "Mode simulation : concentrez-vous sur la précision.",
             interactiveDemoFormula = "PLUS ULTRA — MEXT MOCK EXAM",

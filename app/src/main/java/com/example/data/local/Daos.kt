@@ -68,6 +68,11 @@ interface LessonDao {
 
     @Query("SELECT COUNT(*) FROM lessons")
     suspend fun countAll(): Int
+
+    // "Programme du jour" (31/12/2026) : le vrai calendrier jour par jour, indépendant du
+    // classement par module. programDay > 0 = leçon affectée à un jour précis du parcours.
+    @Query("SELECT * FROM lessons WHERE programDay > 0 ORDER BY programDay ASC")
+    fun observeDailyProgram(): Flow<List<LessonEntity>>
 }
 
 @Dao

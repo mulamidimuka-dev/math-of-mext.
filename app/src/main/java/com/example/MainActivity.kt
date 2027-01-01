@@ -126,6 +126,10 @@ private fun MathOfMextApp(
     var stage by remember { mutableStateOf(AppStage.SPLASH) }
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
     var activeModuleId by remember { mutableStateOf("MOD_00") }
+    // "Programme du jour" (31/12/2026) : quand non-nul, la leçon précise à ouvrir dans le module
+    // actif — nécessaire car un module peut avoir plusieurs leçons (ex: MOD_01/MOD_02 scindés en
+    // "vraies bases" + approfondissement) et la 1ère leçon n'est plus toujours la bonne cible.
+    var activeLessonId by remember { mutableStateOf<String?>(null) }
     var prefillProfPrompt by remember { mutableStateOf<String?>(null) }
 
     when (stage) {
@@ -168,13 +172,16 @@ private fun MathOfMextApp(
                 .collectAsStateWithLifecycle(initialValue = null)
             val lessons by mainViewModel.observeLessons(activeModuleId)
                 .collectAsStateWithLifecycle(initialValue = emptyList())
-            val firstLesson = lessons.firstOrNull()
-            val activities by mainViewModel.observeActivities(firstLesson?.id.orEmpty())
+            // Cible la leçon précise demandée (ex: "Programme du jour") ; sinon, se rabat sur la
+            // 1ère leçon du module (comportement historique, toujours valable pour l'ouverture
+            // "libre" d'un module depuis la Carte des compétences).
+            val targetLesson = lessons.firstOrNull { it.id == activeLessonId } ?: lessons.firstOrNull()
+            val activities by mainViewModel.observeActivities(targetLesson?.id.orEmpty())
                 .collectAsStateWithLifecycle(initialValue = emptyList())
 
             LessonScreen(
                 module = module,
-                lesson = firstLesson,
+                lesson = targetLesson,
                 activities = activities,
                 feedback = lessonFeedback,
                 onSubmitAnswer = mainViewModel::submitActivityAnswer,
@@ -185,6 +192,7 @@ private fun MathOfMextApp(
                 },
                 onBack = {
                     mainViewModel.clearLessonFeedback()
+                    activeLessonId = null
                     stage = AppStage.MAIN
                 }
             )
@@ -193,6 +201,14 @@ private fun MathOfMextApp(
         AppStage.MAIN -> {
             val openModule: (String) -> Unit = { modId ->
                 activeModuleId = modId
+                activeLessonId = null
+                mainViewModel.clearLessonFeedback()
+                stage = AppStage.LESSON
+            }
+            // "Programme du jour" : ouvre une leçon PRÉCISE (pas forcément la 1ère du module).
+            val openLesson: (String, String) -> Unit = { lessonId, modId ->
+                activeModuleId = modId
+                activeLessonId = lessonId
                 mainViewModel.clearLessonFeedback()
                 stage = AppStage.LESSON
             }
@@ -300,7 +316,10 @@ private fun MathOfMextApp(
 
                                 MainTab.CURRICULUM -> CurriculumScreen(
                                     modules = shellState.modules,
-                                    onOpenModule = openModule
+                                    dailyProgram = shellState.dailyProgram,
+                                    stats = shellState.stats,
+                                    onOpenModule = openModule,
+                                    onOpenLesson = openLesson
                                 )
 
                                 MainTab.PROFESSOR -> ProfessorScreen(

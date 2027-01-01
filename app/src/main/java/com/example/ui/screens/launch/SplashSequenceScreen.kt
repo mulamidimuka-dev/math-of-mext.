@@ -55,9 +55,9 @@ import kotlinx.coroutines.delay
 
 /**
  * Exact 5-step launch sequence executed once (no infinite repeating intro animation):
- * 1. Animated MATH OF MEXT emblem
- * 2. BLIZZARD GAME STUDIO presentation
- * 3. MATH OF MEXT title
+ * 1. Animated emblem
+ * 2. BLIZZARD GAME STUDIO + ALL MIGHT ACADEMY presentation
+ * 3. MATHEMATICS INFINITE title
  * 4. BY MULAMI signature
  * 5. CONTINUER button
  */
@@ -73,7 +73,7 @@ fun SplashSequenceScreen(
         delay(550)
         stage = 2 // 2. BLIZZARD GAME STUDIO
         delay(500)
-        stage = 3 // 3. MATH OF MEXT
+        stage = 3 // 3. MATHEMATICS INFINITE
         delay(420)
         stage = 4 // 4. BY MULAMI
         delay(380)
@@ -145,22 +145,33 @@ fun SplashSequenceScreen(
 
             Spacer(Modifier.height(34.dp))
 
-            // 2. Studio
+            // 2. Studio + Academy (31/12/2026 : ajout de "ALL MIGHT ACADEMY" — la plateforme
+            // pédagogique au-dessus du produit "MATHEMATICS INFINITE" — sans renuméroter les
+            // étapes de la séquence, juste empilé sous BLIZZARD GAME STUDIO)
             AnimatedVisibility(
                 visible = stage >= 2,
                 enter = fadeIn(tween(380)) + slideInVertically(tween(380)) { 18 }
             ) {
-                Text(
-                    text = stringResource(R.string.brand_studio),
-                    style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 3.2.sp),
-                    color = ElectricBlue,
-                    textAlign = TextAlign.Center
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.brand_studio),
+                        style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 3.2.sp),
+                        color = ElectricBlue,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.brand_academy),
+                        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 2.4.sp),
+                        color = TextMuted,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
 
             Spacer(Modifier.height(10.dp))
 
-            // 3. MATH OF MEXT
+            // 3. MATHEMATICS INFINITE
             AnimatedVisibility(
                 visible = stage >= 3,
                 enter = fadeIn(tween(420)) + slideInVertically(tween(420)) { 22 }

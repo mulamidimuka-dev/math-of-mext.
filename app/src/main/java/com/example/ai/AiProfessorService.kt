@@ -43,7 +43,7 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
 )
 
 private const val PROFESSOR_SYSTEM_PROMPT = """
-Tu es le Professeur Intelligent de MATH OF MEXT (BLIZZARD GAME STUDIO, by Mulami).
+Tu es le Professeur Intelligent de MATHEMATICS INFINITE (ALL MIGHT ACADEMY — BLIZZARD GAME STUDIO, by Mulami).
 Ta mission absolue est d'enseigner les mathématiques avec une rigueur irréprochable et de préparer l'étudiant aux examens MEXT (bourse du gouvernement japonais).
 
 Règles strictes :

@@ -88,12 +88,12 @@ fun HomeScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "BLIZZARD GAME STUDIO · BY MULAMI",
+                        text = "ALL MIGHT ACADEMY · BY MULAMI",
                         style = MaterialTheme.typography.labelSmall,
                         color = MagentaCore
                     )
                     Text(
-                        text = "MATH OF MEXT",
+                        text = "MATHEMATICS INFINITE",
                         style = MaterialTheme.typography.headlineLarge,
                         color = TextPrimary
                     )

@@ -177,7 +177,7 @@ fun OnboardingScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "MATH OF MEXT",
+                text = "MATHEMATICS INFINITE",
                 style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.5.sp),
                 color = TextPrimary.copy(alpha = 0.85f)
             )

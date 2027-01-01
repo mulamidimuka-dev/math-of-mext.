@@ -1,6 +1,11 @@
 <resources>
-    <string name="app_name">Math of Mext</string>
-    <string name="brand_title">MATH OF MEXT</string>
+    <!-- Renommage du 31/12/2026 : fusion du plan "Maths" (7 mois, calendrier jour par jour MEXT)
+         avec la vision long terme "ALL MIGHT ACADEMY" (plateforme pédagogique, parcours sans
+         plafond — Niveau 0 à Niveau 14+ — dont le Mois 1-7 actuel est la Phase I). "Mathematics
+         Infinite" est le produit/app concret ; "ALL MIGHT ACADEMY" est la plateforme/marque au-dessus. -->
+    <string name="app_name">Mathematics Infinite</string>
+    <string name="brand_title">MATHEMATICS INFINITE</string>
+    <string name="brand_academy">ALL MIGHT ACADEMY</string>
     <string name="brand_studio">BLIZZARD GAME STUDIO</string>
     <string name="brand_author">BY MULAMI</string>
     <string name="brand_slogan">PLUS ULTRA — BEYOND LIMITS</string>
@@ -17,7 +22,7 @@
 
     <string name="onboarding_1_kicker">PARCOURS PERSONNALISÉ</string>
     <string name="onboarding_1_title">Créez votre parcours d’apprentissage</string>
-    <string name="onboarding_1_body">Un programme progressif de 21 modules — du niveau zéro absolu jusqu’aux examens blancs officiels MEXT — adapté à votre rythme et vos acquis.</string>
+    <string name="onboarding_1_body">Un programme progressif — du niveau zéro absolu jusqu’aux examens blancs officiels MEXT, et au-delà — adapté à votre rythme et vos acquis.</string>
 
     <string name="onboarding_2_kicker">CARTE DES COMPÉTENCES</string>
     <string name="onboarding_2_title">Suivez votre progression visuellement</string>
@@ -33,7 +38,7 @@
     <string name="nav_mext">MEXT</string>
     <string name="nav_studio">Univers</string>
 
-    <string name="cd_professor_avatar">Portrait du professeur intelligent Math of Mext</string>
-    <string name="cd_onboarding_visual">Illustration 3D du parcours Math of Mext</string>
-    <string name="cd_brand_emblem">Emblème Math of Mext</string>
+    <string name="cd_professor_avatar">Portrait du professeur intelligent Mathematics Infinite</string>
+    <string name="cd_onboarding_visual">Illustration 3D du parcours Mathematics Infinite</string>
+    <string name="cd_brand_emblem">Emblème Mathematics Infinite</string>
 </resources>

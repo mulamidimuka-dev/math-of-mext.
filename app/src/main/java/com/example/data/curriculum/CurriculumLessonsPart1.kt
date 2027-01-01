@@ -9,7 +9,9 @@ internal fun buildPart1LessonsAndActivities(): Pair<List<LessonEntity>, List<Act
         // Fix du 30/12/2026 : L00_1 contenait de la logique formelle (déplacée en L23_1, Part3.kt).
         // Vrai contenu "niveau 0" ci-dessous : compter et comparer, avant tout calcul.
         LessonEntity(
-            id = "L00_1", chapterId = "MOD_00_CH1", moduleId = "MOD_00", orderIndex = 1,
+            // orderIndex = 3 : cette leçon est le Jour 3 (Mercredi) du "Programme du jour" Semaine 1 —
+            // les Jours 1/2/4/5 (L00_J1, L00_J2, L00_J4, L00_J5) sont dans CurriculumDailyProgramWeek1.kt.
+            id = "L00_1", chapterId = "MOD_00_CH1", moduleId = "MOD_00", orderIndex = 3,
             titleFr = "Compter et reconnaître les nombres",
             introductionFr = "Avant de faire le moindre calcul, il faut savoir compter des objets et reconnaître un nombre quand on le voit écrit.",
             objectiveFr = "Compter des objets un par un, lire et écrire les nombres de 0 à 100, et dire lequel est le plus grand entre deux nombres.",
@@ -24,7 +26,9 @@ internal fun buildPart1LessonsAndActivities(): Pair<List<LessonEntity>, List<Act
             evaluationSummaryFr = "Validez les 3 activités avec au moins 75 % d’exactitude pour débloquer le Module 01.",
             summaryFr = "Compter, c’est associer un nombre à chaque objet, un par un, dans l’ordre, sans en oublier ni en compter deux fois.",
             revisionTipFr = "En cas de doute, recomptez toujours depuis 1 en pointant chaque objet du doigt.",
-            masteryStatus = "AVAILABLE"
+            masteryStatus = "AVAILABLE",
+            // "Programme du jour" (31/12/2026) — Mois 1, Semaine 1 : Jour 3 (Mercredi).
+            programDay = 3, programWeek = 1, programMonth = 1, dayLabelFr = "Mercredi"
         ),
         // Fix du 30/12/2026 : ancien L01_1 (nombres négatifs/valeur absolue) scindé en deux leçons —
         // on apprend d'abord la valeur de position sur des nombres positifs, puis les négatifs.

@@ -100,7 +100,7 @@ fun DiagnosticScreen(
                             color = ElectricBlue
                         )
                         Text(
-                            text = "Professeur Math of Mext",
+                            text = "Professeur Mathematics Infinite",
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary
                         )

@@ -35,6 +35,10 @@ class LearningRepository(
     val avatars: Flow<List<AvatarProfileEntity>> = db.avatarDao().observeAll()
     val userStats: Flow<UserStatsEntity> = db.userStatsDao().observe().map { it ?: UserStatsEntity() }
 
+    // "Programme du jour" (31/12/2026) : le calendrier jour par jour, indépendant du classement
+    // par module. Utilisé par l'écran "Programme" façon Brilliant/Duolingo.
+    fun observeDailyProgram(): Flow<List<LessonEntity>> = db.lessonDao().observeDailyProgram()
+
     suspend fun ensureSeeded() {
         if (db.moduleDao().count() == 0) {
             val seed = CurriculumCatalog.buildSeed()
@@ -137,6 +141,29 @@ class LearningRepository(
                 pendingSyncEvents = currentStats.pendingSyncEvents + 1
             )
         )
+
+        // "Programme du jour" (31/12/2026) : mise à jour du streak façon Duolingo, UNIQUEMENT si
+        // cette tentative porte sur une leçon réellement planifiée dans le calendrier jour par
+        // jour (programDay > 0). Les leçons hors-calendrier (révision libre, modules étendus) ne
+        // touchent jamais au streak. Basé sur le jour calendaire réel (epoch day), jamais sur le
+        // nombre de sessions, pour ne pas compter deux leçons du même jour comme deux jours.
+        val attemptedLesson = db.lessonDao().getById(lessonId)
+        if (attemptedLesson != null && attemptedLesson.programDay > 0) {
+            val todayEpochDay = System.currentTimeMillis() / 86_400_000L
+            val refreshedStats = db.userStatsDao().get() ?: UserStatsEntity()
+            val updatedStreak = when (todayEpochDay) {
+                refreshedStats.lastStreakEpochDay -> refreshedStats.dailyStreak // déjà compté aujourd'hui
+                refreshedStats.lastStreakEpochDay + 1 -> refreshedStats.dailyStreak + 1 // jour consécutif
+                else -> 1 // premier jour, ou un jour sauté : le streak repart à 1
+            }
+            db.userStatsDao().upsert(
+                refreshedStats.copy(
+                    dailyStreak = updatedStreak,
+                    lastStreakEpochDay = todayEpochDay,
+                    lastCompletedProgramDay = maxOf(attemptedLesson.programDay, refreshedStats.lastCompletedProgramDay)
+                )
+            )
+        }
 
         // Recalculate strict academic mastery across all modules
         val allModules = db.moduleDao().getAll().toMutableList()

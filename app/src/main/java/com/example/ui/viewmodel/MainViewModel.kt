@@ -44,7 +44,10 @@ data class AppShellState(
     val modules: List<ModuleEntity> = emptyList(),
     val stats: UserStatsEntity = UserStatsEntity(),
     val avatars: List<AvatarProfileEntity> = emptyList(),
-    val recentAttempts: List<AttemptEntity> = emptyList()
+    val recentAttempts: List<AttemptEntity> = emptyList(),
+    // "Programme du jour" (31/12/2026) : le calendrier jour par jour (Mois 1 en cours de
+    // construction), ordonné par programDay croissant — indépendant de la liste par modules.
+    val dailyProgram: List<LessonEntity> = emptyList()
 ) {
     val masteredCount: Int
         get() = modules.count {
@@ -95,6 +98,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = AppPreferences(application)
     val repository = LearningRepository(db, prefs)
 
+    private data class ShellSources(
+        val pref: AppPreferencesState,
+        val mods: List<ModuleEntity>,
+        val stats: UserStatsEntity,
+        val avatars: List<AvatarProfileEntity>,
+        val attempts: List<AttemptEntity>
+    )
+
     val shellState: StateFlow<AppShellState> = combine(
         repository.preferences,
         repository.modules,
@@ -102,13 +113,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repository.avatars,
         repository.recentAttempts
     ) { pref, mods, stats, avatars, attempts ->
+        ShellSources(pref, mods, stats, avatars, attempts)
+    }.combine(repository.observeDailyProgram()) { sources, dailyProgram ->
         AppShellState(
-            isReady = mods.isNotEmpty(),
-            preferences = pref,
-            modules = mods,
-            stats = stats,
-            avatars = avatars,
-            recentAttempts = attempts
+            isReady = sources.mods.isNotEmpty(),
+            preferences = sources.pref,
+            modules = sources.mods,
+            stats = sources.stats,
+            avatars = sources.avatars,
+            recentAttempts = sources.attempts,
+            dailyProgram = dailyProgram
         )
     }.stateIn(
         scope = viewModelScope,
