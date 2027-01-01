@@ -37,11 +37,15 @@ class ExampleRobolectricTest {
         db.close()
     }
 
+    // Renommé le 31/12/2026 : fusion du plan "Maths" avec la vision long terme "ALL MIGHT
+    // ACADEMY" — le produit concret devient "Mathematics Infinite", la plateforme/marque
+    // au-dessus devient "ALL MIGHT ACADEMY" (BGS reste le vrai studio de développement).
     @Test
-    fun appResources_matchMathOfMextIdentity() {
+    fun appResources_matchMathematicsInfiniteIdentity() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals("Math of Mext", context.getString(R.string.app_name))
-        assertEquals("MATH OF MEXT", context.getString(R.string.brand_title))
+        assertEquals("Mathematics Infinite", context.getString(R.string.app_name))
+        assertEquals("MATHEMATICS INFINITE", context.getString(R.string.brand_title))
+        assertEquals("ALL MIGHT ACADEMY", context.getString(R.string.brand_academy))
         assertEquals("BLIZZARD GAME STUDIO", context.getString(R.string.brand_studio))
         assertEquals("BY MULAMI", context.getString(R.string.brand_author))
     }
